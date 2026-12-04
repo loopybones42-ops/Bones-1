@@ -164,6 +164,8 @@ body.mini{display:flex;flex-direction:column;gap:7px;height:100%;padding:10px;ov
  #toast{bottom:200px;width:max-content}
 }
 #syncPill{position:fixed;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 4px 16px #0009}
+/* no grey scroll bars: pages still scroll with the wheel or a swipe */
+main,nav,.now,.side{scrollbar-width:none}*{scrollbar-color:var(--line) transparent}#panes,#panes *,dialog,#quickOut{scrollbar-width:thin}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Permanent+Marker&display=swap"></head><body>
 <div id="scene" aria-hidden="true"></div>
