@@ -185,7 +185,7 @@ main,nav,.now,.side{scrollbar-width:none}*{scrollbar-color:var(--line) transpare
  <div id="faces" role="group" aria-label="Who is listening"></div>
  <div id="navs" style="display:contents"></div>
  <button id="settings"></button>
- <div class="ver">Version 24</div>
+ <div class="ver">Version 25</div>
 </nav>
 <main>
  <div id="subnav" class="chips"></div>
@@ -1479,11 +1479,26 @@ $('restoreFile').onchange=async()=>{
 
 /* pop-out player: a small window that stays above other windows, games included when they run borderless or windowed */
 let mini=null;
+async function pin(w){
+ for(let i=0;i<8&&mini===w&&!w.closed;i++){
+  await new Promise(done=>setTimeout(done,400));
+  const r=await fetch('/ontop',{method:'POST',headers:{'X-Bones':'1'}}).catch(()=>null);
+  if(r?.status===204)return;
+ }
+ if(mini===w&&!w.closed)toast('The pop-out is open, but Windows would not keep it on top.');
+}
+addEventListener('pagehide',()=>mini?.close());
 async function popOut(){
  if(mini){mini.close();return}
- if(!window.documentPictureInPicture)return toast('This browser cannot keep a window on top. Open the app in Opera GX, Chrome or Edge.');
- let w;try{w=await documentPictureInPicture.requestWindow({width:340,height:480})}catch{return toast('Could not open it. Click the Pop out button.')}
- mini=w;const doc=w.document;doc.title='Bones';
+ // on the PC the app opens an ordinary small window and asks Windows to keep it on top, so any browser works
+ const plain=()=>window.open('','bonesmini','popup,width=360,height=520');
+ let w=null;
+ if(WEB&&window.documentPictureInPicture)try{w=await documentPictureInPicture.requestWindow({width:340,height:480})}catch{}
+ w||=plain();
+ if(!w)return toast('The pop-out was blocked. Allow pop-ups for this app, then press Pop out again.');
+ mini=w;const doc=w.document;doc.title='Bones mini player';doc.head.replaceChildren(Object.assign(doc.createElement('title'),{textContent:'Bones mini player'}));doc.body.replaceChildren();
+ const base=doc.createElement('base');base.href=location.href;doc.head.append(base);
+ if(!WEB)pin(w);
  for(const n of document.querySelectorAll('style,link[rel=stylesheet]'))doc.head.append(n.cloneNode(true));
  doc.documentElement.dataset.theme=document.documentElement.dataset.theme;doc.body.className='mini';
  const make=(tag,id,props)=>{const e=doc.createElement(tag);if(id)e.id=id;Object.assign(e,props||{});return e};
