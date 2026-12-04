@@ -224,7 +224,7 @@ summary{cursor:pointer;padding:9px 2px;font-weight:600;color:var(--soft);border-
  <div id="faces" role="group" aria-label="Who is listening"></div>
  <div id="navs" style="display:contents"></div>
  <button id="settings"></button>
- <div class="ver">Version 29</div>
+ <div class="ver">Version 30</div>
 </nav>
 <main>
  <div id="subnav" class="chips"></div>
@@ -310,7 +310,7 @@ summary{cursor:pointer;padding:9px 2px;font-weight:600;color:var(--soft);border-
 <dialog id="aboutDlg"><h2 id="aboutTitle"></h2><p id="aboutDlgMeta"></p><h3>Why you&rsquo;d like it</h3><ul id="aboutList" class="why"></ul><div class="row"><button class="main" id="aboutClose">Close</button></div></dialog>
 <dialog id="menu"><h2 id="menuTitle"></h2><div class="col" id="menuItems"></div></dialog>
 <dialog id="addTo"><h2>Add to app playlist</h2><div class="col" id="addItems"></div><label for="newName">Or make a new one</label><input id="newName" maxlength="40" placeholder="Playlist name"><div class="row"><button class="main" id="newList">Create and add</button><button id="addClose">Cancel</button></div></dialog>
-<dialog id="ytAdd"><h2>Add to a YouTube playlist</h2><p id="ytAddStatus" role="status"></p><div class="col" id="ytAddItems"></div><div class="row" style="margin-top:12px"><button id="ytAddOpen">Open in YouTube Music</button><button id="ytAddClose">Cancel</button></div></dialog>
+<dialog id="ytAdd"><h2>Add to a YouTube playlist</h2><p id="ytAddWho"></p><p id="ytAddStatus" role="status"></p><div class="col" id="ytAddItems" style="max-height:45vh;overflow:auto"></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button id="ytAddSwitch">Use another account</button><button id="ytAddOpen">Open in YouTube Music</button><button id="ytAddClose">Cancel</button></div></dialog>
 <dialog id="who"><h2>Is this you?</h2><img id="whoImg" alt="" style="border-radius:50%;width:72px"><p id="whoText"></p><div class="row"><button class="main" id="whoYes">Yes, that is me</button><button id="whoNo">No</button></div></dialog>
 <dialog id="sure"><h2>Are you sure?</h2><p id="sureText"></p><div class="row"><button class="main" id="sureNo" autofocus>Keep it</button><button id="sureYes">Yes, remove it</button></div></dialog>
 <dialog id="recap">
@@ -1382,11 +1382,32 @@ $('addClose').onclick=()=>$('addTo').close();
 let ytLists=store.get('ytLists',[]),target=store.get('target',null),ytOpen='',ytSongs=[];
 const connected=()=>!!$('cid').value.trim();
 const SETUP_NOTE='Adding to YouTube needs a one-time Google setup (a client ID). Ask Claude to "set up auto add".';
-async function fetchYtLists(){
+// only the account you sign in with can say which playlists it may add to
+let myLists=null,myName='';
+async function loadMine(){
+ if(myLists&&token&&Date.now()<tokenEnds)return;
+ await signIn();
+ const who=(await authed('channels',{part:'snippet',mine:true})).items?.[0];
+ if(!who)throw Object.assign(new Error('No YouTube channel on that account.'),{reason:'youtubeSignupRequired'});
  let items=[],page='';
  do{const j=await authed('playlists',{part:'snippet,contentDetails',mine:true,maxResults:50,pageToken:page});items.push(...j.items);page=j.nextPageToken||''}while(page);
- ytLists=items.map(p=>({id:p.id,title:p.snippet.title,count:p.contentDetails?.itemCount??0}));store.set('ytLists',ytLists);
- if(target&&!ytLists.some(l=>l.id===target.id)){target=null;store.set('target',null)}
+ myName=who.snippet?.title||'';
+ myLists=items.map(p=>({id:p.id,title:p.snippet.title,count:p.contentDetails?.itemCount??0}));
+ ytLists=[...new Map([...ytLists,...myLists].map(l=>[l.id,l])).values()];store.set('ytLists',ytLists);
+ if(target&&!myLists.some(l=>l.id===target.id)){target=null;store.set('target',null);renderNow()}
+}
+async function fetchYtLists(){myLists=null;await loadMine()}
+function forgetSignIn(){token=null;tokenEnds=0;myLists=null;myName=''}
+// what YouTube refused, in plain words
+function why(e){
+ const t=(e.reason||'')+' '+(e.message||''),said=e.reason?' (YouTube said: '+e.reason+')':'';
+ if(/insufficient/i.test(t)){forgetSignIn();return 'Google did not give the app permission to change playlists. Sign in again and allow the YouTube box if Google shows one.'+said}
+ if(/signup|channelNotFound|channel not found/i.test(t))return 'That Google account has no YouTube channel. Tap Use another account and pick the one with your playlists.'+said;
+ if(/quota/i.test(t))return 'YouTube\u2019s daily limit for changes is used up. It resets at midnight Pacific.'+said;
+ if(/videoNotFound/i.test(t))return 'YouTube says this video can\u2019t be added. It may be private or removed.'+said;
+ if(/MaximumNumberOfVideos/i.test(t))return 'That playlist is full.'+said;
+ if(e.status===403||/forbidden|playlistNotFound/i.test(t))return 'This account is not allowed to change that playlist. It likely belongs to a different account.'+said;
+ return e.message+said;
 }
 async function openYtList(id){
  ytOpen=id;ytSongs=[];say('Loading songs...');render();
@@ -1409,38 +1430,59 @@ function renderYt(){
  $('ytConnect').textContent=ytLists.length?'Refresh with sign-in':'Show private ones too';
 }
 async function addToYt(song,list){
- say('Adding...');
- const there=await authed('playlistItems',{part:'id',playlistId:list.id,videoId:song.id});
- if(there.items.length)return say(`Already in ${list.title}.`);
+ let there=null;
+ try{there=await authed('playlistItems',{part:'id',playlistId:list.id,videoId:song.id})}catch(e){if(e.status!==404)throw e}
+ if(there?.items?.length)return `Already in ${list.title}.`;
  await authed('playlistItems',{part:'snippet'},{snippet:{playlistId:list.id,resourceId:{kind:'youtube#video',videoId:song.id}}});
  const l=ytLists.find(x=>x.id===list.id);if(l){l.count++;store.set('ytLists',ytLists)}
  if(ytOpen===list.id)ytSongs.push({...song,why:''});
- say(`Added to ${list.title}.`);render();
+ render();return `Added to ${list.title}${myName?' on '+myName:''}.`;
 }
 let ytSong=null;
+function showYtAdd(song,text){
+ ytSong=song;$('ytAddItems').replaceChildren();$('ytAddWho').textContent=myName?'Signed in as '+myName+'.':'';
+ $('ytAddSwitch').hidden=!connected();$('ytAddStatus').textContent=text;
+ if(!$('ytAdd').open)$('ytAdd').showModal();
+}
 async function openYtAdd(song){
  if(!song)return say('Play a song first.');
- ytSong=song;$('ytAddItems').replaceChildren();$('ytAddStatus').textContent=connected()?'Loading your playlists...':SETUP_NOTE;
- if(!$('ytAdd').open)$('ytAdd').showModal();
+ showYtAdd(song,connected()?'Waiting for Google sign-in...':SETUP_NOTE);
  if(!connected())return;
- try{
-  if(!ytLists.length)await fetchYtLists();
-  $('ytAddStatus').textContent=ytLists.length?'Pick one. The Add button will use it from now on.':'No playlists found on that account.';
-  $('ytAddItems').replaceChildren(...ytLists.map(l=>button(l.title,async()=>{
-   target={id:l.id,title:l.title};store.set('target',target);$('ytAdd').close();renderNow();
-   try{await addToYt(ytSong,target)}catch(e){say(e.message)}})));
- }catch(e){$('ytAddStatus').textContent=e.message}
+ try{await loadMine();paintYtAdd()}catch(e){$('ytAddStatus').textContent=why(e)}
+}
+function paintYtAdd(){
+ $('ytAddWho').textContent=(myName?'Signed in as '+myName+'. ':'')+'These are the playlists this account can add to.';
+ $('ytAddStatus').textContent=myLists.length?'Pick one. The Add button will use it from now on.':'This account has no playlists yet. Make a new one, or use another account.';
+ $('ytAddItems').replaceChildren(...myLists.map(l=>button(l.title,()=>putIn(l))),...(myLists.some(l=>l.title==='Bones adds')?[]:[button('+ New playlist "Bones adds"',newList,'main')]));
+}
+const lockYt=on=>{for(const b of $('ytAddItems').children)b.disabled=on};
+async function putIn(l){
+ lockYt(true);$('ytAddStatus').textContent='Adding...';
+ try{const done=await addToYt(ytSong,l);target={id:l.id,title:l.title};store.set('target',target);$('ytAdd').close();renderNow();say(done);toast(done)}
+ catch(e){$('ytAddStatus').textContent=why(e)}
+ lockYt(false);
+}
+async function newList(){
+ lockYt(true);$('ytAddStatus').textContent='Making the playlist...';
+ try{const made=await authed('playlists',{part:'snippet,status'},{snippet:{title:'Bones adds',description:'Made with Bones Music Finder'},status:{privacyStatus:'private'}});
+  const l={id:made.id,title:'Bones adds',count:0};myLists?.unshift(l);ytLists=[...ytLists,l];store.set('ytLists',ytLists);await putIn(l)}
+ catch(e){$('ytAddStatus').textContent=why(e);lockYt(false)}
 }
 $('addYt').onclick=async()=>{
  if(!current||!target||!connected())return openYtAdd(current);
- $('addYt').disabled=true;try{await addToYt(current,target)}catch(e){say(e.message)}$('addYt').disabled=false;
+ const song=current;$('addYt').disabled=true;
+ try{const done=await addToYt(song,target);say(done);toast(done)}
+ catch(e){const text=why(e);say(text);showYtAdd(song,text);
+  if(token&&myLists){paintYtAdd();$('ytAddStatus').textContent=text}else $('ytAddItems').replaceChildren(button('Show my playlists',()=>openYtAdd(song),'main'))}
+ $('addYt').disabled=false;
 };
 $('pickYt').onclick=()=>openYtAdd(current);
+$('ytAddSwitch').onclick=()=>{forgetSignIn();openYtAdd(ytSong)};
 $('ytAddClose').onclick=()=>$('ytAdd').close();
 $('ytAddOpen').onclick=()=>{openOutside('https://music.youtube.com/watch?v='+ytSong.id);$('ytAdd').close()};
 $('ytConnect').onclick=async()=>{
  if(!connected())return say(SETUP_NOTE);
- try{say('Loading your playlists...');await fetchYtLists();say(`Found ${ytLists.length} playlists.`);render()}catch(e){say(e.message)}
+ try{say('Loading your playlists...');await fetchYtLists();say(`Found ${myLists.length} playlists on ${myName||'that account'}.`);render()}catch(e){say(why(e))}
 };
 $('ytSelect').onchange=async e=>{if(!e.target.value)return;try{await openYtList(e.target.value)}catch(x){say(x.message)}};
 /* dislike: remove from the playlist it came from, after asking */
@@ -1701,13 +1743,16 @@ function signIn(){
  if(token&&Date.now()<tokenEnds)return Promise.resolve(token);
  if(!window.google?.accounts)return Promise.reject(new Error('Google sign-in has not loaded. Try again.'));
  return new Promise((ok,no)=>google.accounts.oauth2.initTokenClient({client_id:$('cid').value.trim(),scope:'https://www.googleapis.com/auth/youtube',
-  callback:r=>{if(!r.access_token)return no(new Error('Sign-in did not finish.'));token=r.access_token;tokenEnds=Date.now()+(r.expires_in-60)*1000;ok(token)},
+  callback:r=>{if(!r.access_token)return no(new Error('Sign-in did not finish.'));
+   if(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/youtube'))return no(Object.assign(new Error('Permission was not given.'),{reason:'insufficientPermissions'}));
+   token=r.access_token;tokenEnds=Date.now()+(r.expires_in-60)*1000;myLists=null;myName='';ok(token)},
   error_callback:()=>no(new Error('Sign-in window was closed or blocked.'))}).requestAccessToken({prompt:'select_account'}));
 }
 async function authed(path,params,body){
  const u=new URL('https://www.googleapis.com/youtube/v3/'+path);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
- const r=await fetch(u,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+await signIn(),'Content-Type':'application/json'},body:body&&JSON.stringify(body)}),j=await r.json();
- if(!r.ok)throw new Error(decode(j.error?.message||String(r.status)));return j;
+ const r=await fetch(u,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+await signIn(),'Content-Type':'application/json'},body:body&&JSON.stringify(body)}),j=await r.json().catch(()=>({}));
+ if(!r.ok){if(r.status===401)forgetSignIn();throw Object.assign(new Error(decode(j.error?.message||String(r.status)).replace(/<[^>]+>/g,'')),{status:r.status,reason:j.error?.errors?.[0]?.reason||''})}
+ return j;
 }
 $('askYes').onclick=async()=>{
  $('askYes').disabled=true;
@@ -1715,18 +1760,15 @@ $('askYes').onclick=async()=>{
   if(!$('cid').value.trim()){openOutside('https://music.youtube.com/watch?v='+asking.id);$('ask').close()}
   else if($('askList').hidden){
    $('askStatus').textContent='Loading your playlists...';
-   let items=[],page='';
-   do{const j=await authed('playlists',{part:'snippet',mine:true,maxResults:50,pageToken:page});items.push(...j.items);page=j.nextPageToken||''}while(page);
-   if(!items.length)throw new Error('No playlists found on that account.');
-   $('askList').replaceChildren(...items.map(p=>new Option(p.snippet.title,p.id)));
-   $('askList').hidden=false;$('askYes').textContent='Add to this playlist';$('askStatus').textContent='Pick one, then confirm.';
+   await loadMine();
+   if(!myLists.length)throw new Error('That account has no playlists yet.');
+   $('askList').replaceChildren(...myLists.map(p=>new Option(p.title,p.id)));
+   $('askList').hidden=false;$('askYes').textContent='Add to this playlist';$('askStatus').textContent=(myName?'Signed in as '+myName+'. ':'')+'Pick one, then confirm.';
   }else{
-   const list=$('askList').value;
-   const dupe=await authed('playlistItems',{part:'id',playlistId:list,videoId:asking.id});
-   if(!dupe.items.length)await authed('playlistItems',{part:'snippet'},{snippet:{playlistId:list,resourceId:{kind:'youtube#video',videoId:asking.id}}});
-   say(dupe.items.length?'That song is already in that playlist.':'Added to your playlist.');$('ask').close();
+   const o=$('askList').selectedOptions[0],done=await addToYt(asking,{id:o.value,title:o.text});
+   say(done);toast(done);$('ask').close();
   }
- }catch(e){$('askStatus').textContent=e.message}
+ }catch(e){$('askStatus').textContent=why(e)}
  $('askYes').disabled=false;
 };
 
@@ -2625,11 +2667,12 @@ async function sendToYouTube(key,name,songs){
   if(!todo.length)return say('Everything in "'+name+'" is already sent.');
   for(const t of todo){
    try{await authed('playlistItems',{part:'snippet'},{snippet:{playlistId:box.id,resourceId:{kind:'youtube#video',videoId:t.id}}})}
-   catch(e){if(/quota|limit|auth|sign/i.test(e.message))throw e;missed++;continue}
+   catch(e){if(e.status===401||(e.status===403&&!added_)||/playlist(NotFound|Forbidden)/i.test(e.reason||'')||/quota|limit|auth|sign|insufficient/i.test(e.message+(e.reason||'')))throw e;missed++;continue}
    box.done.push(t.id);store.set('sent',sent);say(`Sending "${name}"... ${++added_} of ${todo.length}`);
   }
   say(`Sent ${added_} songs to "${name}" on YouTube.`+(missed?` ${missed} could not be added.`:''));toast('Playlist is on your YouTube account.');
- }catch(e){say(`Stopped after ${added_} songs: ${e.message} Tap Send again later to finish.`)}
+ }catch(e){if(key!=='queue'&&(/playlist(NotFound|Forbidden)/i.test(e.reason||'')||(e.status===403&&!added_&&!/quota/i.test(e.reason||'')))){delete sent[key];store.set('sent',sent)} // made on another account: start a new one next time
+  say(`Stopped after ${added_} songs: ${why(e)} Tap Send again to finish.`)}
  finally{sending=false;if(view==='send')renderSend()}
 }
 /* the dial */
