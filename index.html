@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bones"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a0607">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Bones Music Finder</title>
-<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bones"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' aria-hidden='true'%3E%3Cg stroke='%23e3dbc4' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 27L34 37M34 27L6 37'/%3E%3C/g%3E%3Cpath fill='%23e3dbc4' d='M20 3C11 3 7 9 7 15c0 4 2 6 4 8v5h18v-5c2-2 4-4 4-8 0-6-4-12-13-12z'/%3E%3Cg fill='%23161b25'%3E%3Ccircle cx='14.5' cy='15' r='3.8'/%3E%3Ccircle cx='25.5' cy='15' r='3.8'/%3E%3Cpath d='M20 19l-2.2 4h4.4z'/%3E%3Cpath d='M15 25h1.5v3H15zM19.2 25h1.6v3h-1.6zM23.500 25H25v3h-1.5z'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 :root{--bg:#0e1117;--panel:#151a24;--card:#1c2331;--line:#2a3346;--text:#e8e0c9;--mute:#929aab;--soft:#9fb0d6;--accent:#e8e0c9;--on-accent:#141924;--glow:#232d45;--head:Georgia,serif}
@@ -163,6 +163,7 @@ body.mini{display:flex;flex-direction:column;gap:7px;height:100%;padding:10px;ov
  .app.hasSong:not(.open) .right{display:none}.right{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.right>*{flex:none}.right label,.right #volume{display:none}
  #toast{bottom:200px;width:max-content}
 }
+#syncPill{position:fixed;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 4px 16px #0009}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Permanent+Marker&display=swap"></head><body>
 <div id="scene" aria-hidden="true"></div>
@@ -241,6 +242,7 @@ body.mini{display:flex;flex-direction:column;gap:7px;height:100%;padding:10px;ov
  <label for="gap">Same artist again only after</label><select id="gap"><option value="0">No rule</option><option value="2">2 other songs</option><option value="4">4 other songs</option><option value="6">6 other songs</option></select>
  <div class="row" style="margin-bottom:10px"><button id="autoMood">Mood by time of day: off</button></div>
  <div class="row" style="margin-bottom:10px"><button id="backupBtn">Save a backup</button><button id="restoreBtn">Restore a backup</button><button id="keysBtn">Keyboard keys</button></div><input type="file" id="restoreFile" accept=".json,application/json" hidden>
+ <label>Phone and computer sync</label><div class="row"><button id="syncNow">Turn on sync</button><button id="syncOff" hidden>Turn off</button></div><p class="none" id="syncNote">Sign in with the same Google account on both. Your keys are not synced.</p>
  <label for="yt">YouTube API key</label><input id="yt" type="password" autocomplete="off">
  <label for="lfm">Last.fm API key (optional, better picks and moods)</label><input id="lfm" type="password" autocomplete="off">
  <label for="pl">Your playlist link (Public or Unlisted)</label><input id="pl" placeholder="https://www.youtube.com/playlist?list=...">
@@ -1938,6 +1940,107 @@ setInterval(()=>{
 const keepStats=()=>{store.set('stats',stats);pushState()};
 addEventListener('pagehide',keepStats);
 setInterval(checkEnded,60000);setTimeout(checkEnded,500);
+/* phone and computer sync: one hidden file in your own Google Drive; keys never go in it */
+const SYNCED=/^mf_(?:profiles|home|genres)$|^mf_(?:p[a-z0-9]+\.)?(?:mine|liked|blocked|hidden|nope|seen|maybes|knownSongs|history|lists|mixes|stats|follows|starter|tracked|notes|fits|passed|skips|songSkips|skipsAged|asked|added|sent|ytLists|linkLists|channel|pl)$/;
+const DRIVE='https://www.googleapis.com/drive/v3/files',pill=el('button','Tap to sync','main');pill.id='syncPill';pill.hidden=true;document.body.append(pill);
+let syncing=false,syncPrint='';
+const syncOn=()=>!!localStorage.getItem('bsync_on');
+const driveToken=()=>{try{const t=JSON.parse(sessionStorage.getItem('bsync_token'));return t&&Date.now()<t.until?t.t:null}catch{return null}};
+const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(n=>[n,x[n]])):x);
+const same=(a,b)=>stable(a)===stable(b);
+const ident=x=>x&&typeof x==='object'?String(x.id??x.key??x.name??stable(x)):stable(x);
+const plain=x=>x&&typeof x==='object'&&!Array.isArray(x);
+// three-way: what changed since the last sync wins, so removing a like on one device removes it on both
+function merge(b,l,r){
+ if(l===undefined)return r;if(r===undefined)return l;
+ if(same(l,r))return l;if(b!==undefined&&same(l,b))return r;if(b!==undefined&&same(r,b))return l;
+ if(Array.isArray(l)&&Array.isArray(r)){
+  const [B,L,R]=[Array.isArray(b)?b:[],l,r].map(a=>new Map(a.map(x=>[ident(x),x]))),out=[];
+  for(const k of new Set([...L.keys(),...R.keys()])){
+   if(L.has(k)&&R.has(k))out.push(merge(B.get(k),L.get(k),R.get(k)));
+   else{const x=L.has(k)?L.get(k):R.get(k);if(!(B.has(k)&&same(x,B.get(k))))out.push(x)}
+  }
+  return out;
+ }
+ if(plain(l)&&plain(r)){
+  const out={};
+  for(const k of new Set([...Object.keys(l),...Object.keys(r)])){
+   const x=l[k],y=r[k],z=plain(b)?b[k]:undefined;
+   if(x!==undefined&&y!==undefined)out[k]=merge(z,x,y);
+   else{const v=x===undefined?y:x;if(!(z!==undefined&&same(v,z)))out[k]=v}
+  }
+  return out;
+ }
+ return typeof l==='number'&&typeof r==='number'?Math.max(l,r):l??r;
+}
+function syncedData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNCED.test(k))data[k]=read(k,null)}return data}
+function mergeAll(base,local,remote){
+ const first=!Object.keys(base).length,out={};
+ for(const k of new Set([...Object.keys(local),...Object.keys(remote)])){
+  if(!SYNCED.test(k))continue;
+  let v=merge(base[k],local[k]??undefined,remote[k]??undefined);
+  // a device joining for the first time takes the follow lists already saved, not its starter ones
+  if(first&&/(follows|tracked)$/.test(k)&&remote[k]!=null)v=remote[k];
+  if(/history$/.test(k)&&Array.isArray(v))v=[...v].sort((a,c)=>(c.at||0)-(a.at||0)).slice(0,300);
+  if(k==='mf_profiles'&&Array.isArray(v))v=v.map(p=>{const named=[local,remote].flatMap(d=>d[k]||[]).find(x=>x.id===p.id&&x.name!=='Me');return p.name==='Me'&&named?{...p,name:named.name}:p}).sort((a,c)=>(a.id?1:0)-(c.id?1:0));
+  out[k]=v;
+ }
+ // a removed person's likes and history leave the shared file too
+ if(Array.isArray(out.mf_profiles))for(const k of Object.keys(out)){const id=/^mf_(p[a-z0-9]+)\./.exec(k)?.[1];if(id&&!out.mf_profiles.some(p=>p.id===id))delete out[k]}
+ return out;
+}
+async function drive(url,options={}){
+ const r=await fetch(url,{...options,cache:'no-store',headers:{...options.headers,Authorization:'Bearer '+driveToken()}});
+ if(r.status===401)sessionStorage.removeItem('bsync_token');
+ if(!r.ok){let why=r.status;try{why=(await r.json()).error.message}catch{}throw new Error('Sync failed: '+why)}
+ return r.json();
+}
+function driveSignIn(){
+ if(driveToken())return Promise.resolve();
+ if(!window.google?.accounts)return Promise.reject(new Error('Google sign-in has not loaded. Try again.'));
+ return new Promise((ok,no)=>google.accounts.oauth2.initTokenClient({client_id:$('cid').value.trim(),scope:'https://www.googleapis.com/auth/drive.appdata',
+  callback:r=>{if(!r.access_token)return no(new Error('Sign-in did not finish.'));sessionStorage.setItem('bsync_token',JSON.stringify({t:r.access_token,until:Date.now()+(r.expires_in-60)*1000}));ok()},
+  error_callback:()=>no(new Error('Sign-in window was closed or blocked.'))}).requestAccessToken({prompt:''}));
+}
+function paintSync(text){
+ $('syncNow').textContent=syncOn()?'Sync now':'Turn on sync';$('syncOff').hidden=!syncOn();pill.hidden=!syncOn()||!!driveToken();
+ if(text)$('syncNote').textContent=text;
+}
+async function sync(byHand){
+ if(syncing||!driveToken())return paintSync();
+ syncing=true;
+ try{
+  const found=(await drive(DRIVE+"?spaces=appDataFolder&fields=files(id)&q="+encodeURIComponent("name='bones-sync.json'"))).files[0];
+  const remote=found?(await drive(DRIVE+'/'+found.id+'?alt=media')).data||{}:{};
+  if(!ghost)store.set('stats',stats);
+  let base={};try{base=JSON.parse(localStorage.getItem('bsync_base'))||{}}catch{}
+  const local=syncedData(),next=mergeAll(base,local,remote);
+  const incoming=Object.keys(next).filter(k=>!same(next[k],local[k]??null));
+  // never reload in the middle of a song or a dialog: bring changes in on the next quiet moment
+  if(incoming.length&&!byHand&&(busy()||document.body.classList.contains('playing'))){paintSync('Changes from your other device are waiting. They load when you pause.');return}
+  if(!found||!same(next,remote)){
+   const id=found?.id||(await drive(DRIVE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'bones-sync.json',parents:['appDataFolder']})})).id;
+   await drive('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({app:'bones',at:Date.now(),data:next})});
+  }
+  for(const k of incoming)localStorage.setItem(k,JSON.stringify(next[k]));
+  try{localStorage.setItem('bsync_base',JSON.stringify(next))}catch{localStorage.removeItem('bsync_base')}
+  syncPrint=stable(syncedData());
+  paintSync('Synced at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.');
+  if(incoming.length){removeEventListener('pagehide',keepStats);localStorage.setItem('mf__at',Date.now());sessionStorage.setItem('picked','1');await pushState();location.reload()}
+ }catch(e){paintSync(e.message);if(byHand)say(e.message)}
+ finally{syncing=false}
+}
+async function syncByHand(){
+ try{await driveSignIn();localStorage.setItem('bsync_on','1');paintSync('Syncing...');await sync(true)}
+ catch(e){paintSync(e.message);say(e.message)}
+}
+$('syncNow').onclick=pill.onclick=syncByHand;
+$('syncOff').onclick=()=>{for(const k of ['bsync_on','bsync_base'])localStorage.removeItem(k);sessionStorage.removeItem('bsync_token');paintSync('Sync is off on this device.')};
+paintSync();
+setTimeout(()=>{if(syncOn())sync(false)},3000);
+setInterval(()=>{if(syncOn()){paintSync();if(driveToken()&&stable(syncedData())!==syncPrint)sync(false)}},20000);
+setInterval(()=>{if(syncOn()&&!document.hidden)sync(false)},180000);
+addEventListener('visibilitychange',()=>{if(!document.hidden&&syncOn())sync(false)});
 /* saved settings */
 const FIELDS=['yt','lfm','pl','cid','tm','openIn'];
 function noteSaved(){$('saved').textContent=$('yt').value&&$('pl').value?'Your key and playlist are saved on this '+(WEB?'device.':'PC.'):''}
