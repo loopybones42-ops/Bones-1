@@ -61,7 +61,7 @@ li button{background:transparent;border-color:transparent;padding:4px 10px;font-
 .bar{grid-template-columns:minmax(0,.7fr) minmax(250px,1.5fr) minmax(0,1.5fr);gap:12px}.right{gap:5px}.right :is(button,select){font-size:12px;padding:5px 8px;width:auto}.right #volume{width:80px}
 .fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.fit{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.fit.fav{border-color:var(--accent);box-shadow:0 0 14px #0008}.fit img{width:100%;height:190px;object-fit:contain;background:#0007;border-radius:10px}.fit small{color:var(--mute)}.fit p{margin:4px 0}.fit .tools{margin:3px 0;gap:5px}.fit button{font-size:12px;padding:4px 9px}
 #recRow{align-items:center;color:var(--mute);font-size:13px}.crate{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:320px;margin:12px auto;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--card);cursor:grab;touch-action:pan-y;user-select:none;text-align:center}.crate img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}.crate small{color:var(--mute)}
-.meter{display:grid;grid-template-columns:130px 1fr 80px;gap:10px;align-items:center;margin:6px 0}.meter span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.meter i{display:block;height:10px;border-radius:5px;background:var(--accent)}.meter small{color:var(--mute)}#dialRow{display:flex;flex-wrap:wrap;align-items:center;gap:9px;color:var(--mute);font-size:13px;margin:8px 0}#dial{width:130px}#dialNote{flex:1;min-width:180px}#suggest .tools{align-items:center;justify-content:space-between}#suggest h2{margin:8px 0}#suggest li button{font-size:13px}#faces{display:flex;flex-direction:column;gap:4px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.meter{display:grid;grid-template-columns:130px 1fr 80px;gap:10px;align-items:center;margin:6px 0}.meter span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.meter i{display:block;height:10px;border-radius:5px;background:var(--accent)}.meter small{color:var(--mute)}#dialRow{display:flex;flex-wrap:wrap;align-items:center;gap:9px;color:var(--mute);font-size:13px;margin:8px 0}#dial{width:340px;max-width:100%;flex:1 1 200px}#dialNote{flex:1 0 100%}#suggest .tools{align-items:center;justify-content:space-between}#suggest h2{margin:8px 0}#suggest li button{font-size:13px}#faces{display:flex;flex-direction:column;gap:4px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 nav #faces button{border-color:var(--line);color:var(--text);overflow:hidden;text-overflow:ellipsis}nav #faces button.on{box-shadow:none;border-color:var(--accent)}
 #faces i{font-style:normal;display:inline-grid;place-content:center;width:22px;height:22px;flex:none;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:12px}#movedNote{padding:4px;font-size:12px}#movedNote:empty,.none:empty{display:none}
 .filters button{font-size:12px;border-style:dashed}.filters button.main{border-style:solid}
@@ -167,6 +167,17 @@ body.mini{display:flex;flex-direction:column;gap:7px;height:100%;padding:10px;ov
 /* no grey scroll bars: pages still scroll with the wheel or a swipe */
 main,nav,.now,.side{scrollbar-width:none}*{scrollbar-color:var(--line) transparent}#panes,#panes *,dialog,#quickOut{scrollbar-width:thin}
 #aged{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;background:#000;color:#ddd}#aged[hidden]{display:none}#aged p{margin:0}
+/* follow-along lyrics, rhyme colors, saved bars */
+#lyrics p,.bar-card p.l{margin:0;padding:2px 6px;border-radius:8px;min-height:1em}#lyrics p{cursor:pointer;opacity:.75;transition:opacity .2s}
+#lyrics p.now-line{opacity:1;font-weight:700;font-size:1.18em;background:var(--card);box-shadow:inset 3px 0 var(--accent)}#lyrics p.picked{opacity:1;outline:2px dashed var(--accent)}
+#lyricsTools{justify-content:center;margin:6px 0}#lyricsTools button{font-size:12px;padding:4px 9px}
+#lyricsNote{margin:6px 0}
+mark.rh{border-radius:4px;padding:0 2px;color:#0b0b10}mark.r0{background:#ffd54a}mark.r1{background:#5ee6e0}mark.r2{background:#ff8ac4}mark.r3{background:#9be564}mark.r4{background:#c4a6ff}mark.r5{background:#ffab6b}
+.bar-card{padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}.bar-card p.l{font-size:16px;line-height:1.7}.bar-card textarea{width:100%;min-height:54px;margin:6px 0}.bar-card small{color:var(--mute)}
+@media(min-width:1081px){.app:not(.theater) .now #screen{max-height:48vh}}
+.tags button{font-size:11px;padding:3px 7px}.fit textarea{width:100%;min-height:54px}.fit textarea,.bar-card textarea{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit;font-size:13px}
+.actions:not(.all) .extra:not(.main),.right:not(.all) .extra:not(.main){display:none!important}
+summary{cursor:pointer;padding:9px 2px;font-weight:600;color:var(--soft);border-top:1px solid var(--line)}details{margin-bottom:6px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Permanent+Marker&display=swap"></head><body>
 <div id="scene" aria-hidden="true"></div>
@@ -185,7 +196,7 @@ main,nav,.now,.side{scrollbar-width:none}*{scrollbar-color:var(--line) transpare
  <div id="faces" role="group" aria-label="Who is listening"></div>
  <div id="navs" style="display:contents"></div>
  <button id="settings"></button>
- <div class="ver">Version 25</div>
+ <div class="ver">Version 26</div>
 </nav>
 <main>
  <div id="subnav" class="chips"></div>
@@ -193,12 +204,13 @@ main,nav,.now,.side{scrollbar-width:none}*{scrollbar-color:var(--line) transpare
  <button id="recapBtn" class="main" hidden>See your recap</button>
  <div id="moods" class="chips"></div>
  <div id="filters" class="chips filters"></div>
- <div id="dialRow"><span>Familiar</span><input type="range" id="dial" min="0" max="2" step="1" aria-label="Familiar to wildcard"><span>Wildcard</span><small id="dialNote"></small></div>
+ <div id="dialRow"><span>Familiar</span><input type="range" id="dial" min="0" max="4" step="1" aria-label="Familiar to wildcard"><span>Wildcard</span><small id="dialNote"></small></div>
  <div id="leftOut" class="chips"></div>
  <div id="recRow" class="chips"></div>
  <div id="favs" class="chips"><button data-f="liked">My likes</button><button data-f="known">Already know</button><button data-f="played">Most played</button></div>
  <div class="tools" id="ytTools"><input id="handle" aria-label="Your YouTube handle" placeholder="@yourhandle"><button class="main" id="detect">Find my playlists</button><button id="refreshYt">Refresh playlists</button><input id="listLink" placeholder="Or paste a playlist link" aria-label="Playlist link"><button id="addLink">Add link</button><select id="ytSelect" aria-label="Your YouTube playlists"></select><button class="main" id="ytConnect">Show my playlists</button></div>
  <div class="tools" id="songTools"><input id="songLink" placeholder="Paste one song link (YouTube or YouTube Music)" aria-label="Song link"><button class="main" id="songAdd">Add song</button></div>
+ <div class="tools" id="instTools" hidden><input id="instQ" placeholder="Song or artist (blank = one you follow)" aria-label="Find instrumentals for"><button class="main" id="instFind">Find instrumentals</button></div>
  <div id="suggest"></div>
  <div class="tools" id="searchTools"><input id="q" type="search" placeholder="Search songs or artists" aria-label="Search"><button id="ytSearch">Search YouTube</button></div>
  <div class="tools" id="listTools">
@@ -221,31 +233,34 @@ main,nav,.now,.side{scrollbar-width:none}*{scrollbar-color:var(--line) transpare
  <div class="side">
   <div id="shortsBar" class="tools" hidden><b>Shorts</b><span id="views"></span><button class="main" id="shortNext">Next</button><button id="shortFull">Full song</button><button id="shortStop">Close</button></div>
   <div id="now">Nothing playing</div><div id="why"></div>
-  <div class="actions"><button id="like" class="ico"></button><button id="followBtn">Follow</button><button id="knowIt">I know it</button><button id="maybe" class="ico"></button><button id="dislike" class="ico"></button><button id="addYt" class="main">Add</button><button id="pickYt" hidden>Choose playlist</button><button id="dadBtn" hidden>Dad &amp; me</button><button id="likeThis">More like this</button><button id="pivot">Switch it up</button><button id="noteBtn">Note</button><button id="fitBtn">Save fit</button><button id="more">Options</button></div>
+  <div class="actions"><button id="like" class="ico"></button><button id="followBtn" class="extra">Follow</button><button id="knowIt" class="extra">I know it</button><button id="maybe" class="ico"></button><button id="dislike" class="ico"></button><button id="addYt" class="main">Add</button><button id="pickYt" hidden>Choose playlist</button><button id="dadBtn" hidden>Dad &amp; me</button><button id="likeThis" class="extra">More like this</button><button id="pivot" class="extra">Switch it up</button><button id="noteBtn" class="extra">Note</button><button id="fitBtn" class="extra">Save fit</button><button id="shotBtn" title="Press at the start and again at the end of a part you want to study">Clip</button><button id="more" class="extra">Options</button><button id="extraBtn" aria-expanded="false">More</button></div>
   <div class="tabs"><button id="paneNext" class="main">Up next</button><button id="paneLyrics">Lyrics</button><button id="theaterBtn" style="margin-left:auto">Big screen</button><button id="autoBtn"></button></div>
-  <div id="panes"><ul id="queue"></ul><div id="lyricsBox" hidden><p id="lyricsNote">Play a song to look for lyrics.</p><div id="lyrics"></div></div></div>
+  <div id="panes"><ul id="queue"></ul><div id="lyricsBox" hidden><p id="lyricsNote">Play a song to look for lyrics.</p><div class="chips" id="lyricsTools" hidden><button id="rhymeBtn"></button><button id="earlier" title="The highlight is behind the song">Highlight sooner</button><button id="later" title="The highlight is ahead of the song">Highlight later</button><button class="main" id="saveBars" hidden></button></div><div id="lyrics"></div></div></div>
  </div>
 </aside>
 <footer class="bar">
  <div class="who"><img id="art" alt=""><span id="barTitle">Nothing playing</span></div>
  <div class="mid"><div class="btns"><button id="shuffle">Shuffle: off</button><button id="prev">Previous</button><button id="pause" class="main">Play</button><button id="next">Next</button><button id="repeat">Repeat: off</button></div>
   <div class="seek"><span id="at">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in song"><span id="len">0:00</span></div></div>
- <div class="right"><button id="ghostBtn" title="Nothing you play is remembered">Ghost: off</button><button id="popBtn" class="main" title="Small player that stays on top (P)">Pop out</button><button id="quickBtn" title="Ctrl+K">Quick find</button><select id="speed" aria-label="Speed"><option value="0.75">Slowed 0.75x</option><option value="1" selected>Speed 1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select><button id="louder">Louder</button><button id="audioOut" title="Choose speakers or headphones">Audio output</button><label for="volume">Vol</label><input type="range" id="volume" min="0" max="100"><select id="sleep" aria-label="Sleep timer"><option value="0">Sleep: off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div>
+ <div class="right"><button id="ghostBtn" class="extra" title="Nothing you play is remembered">Ghost: off</button><button id="popBtn" class="main" title="Small player that stays on top (P)">Pop out</button><button id="quickBtn" class="extra" title="Ctrl+K">Quick find</button><select id="speed" class="extra" aria-label="Speed"><option value="0.75">Slowed 0.75x</option><option value="1" selected>Speed 1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select><button id="louder" class="extra">Louder</button><button id="audioOut" class="extra" title="Choose speakers or headphones">Audio output</button><label for="volume">Vol</label><input type="range" id="volume" min="0" max="100"><select id="sleep" class="extra" aria-label="Sleep timer"><option value="0">Sleep: off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><button id="barBtn" aria-expanded="false">More</button></div>
 </footer>
 </div>
 <div id="toast" role="status" hidden></div>
 <dialog id="quick"><input id="quickQ" type="search" placeholder="Find a song, artist or page" aria-label="Quick find" autocomplete="off"><div id="quickOut"></div></dialog>
 <dialog id="keys"><h2>Keyboard keys</h2><table></table><div class="row"><button class="main" id="keysClose">Close</button></div></dialog>
-<dialog id="fitDlg"><h2>Rapper fit</h2><label for="fitArtist">Rapper</label><input id="fitArtist" maxlength="60" list="fitArtists" placeholder="Who wore it"><datalist id="fitArtists"></datalist><label for="fitSong">Song or video</label><input id="fitSong" maxlength="120"><label for="fitWhat">What they had on</label><input id="fitWhat" maxlength="160" placeholder="black zip hoodie, camo cargos, white Forces"><label for="fitPhoto">Screenshot of the fit (optional)</label><input id="fitPhoto" type="file" accept="image/*"><p id="fitStatus" role="status"></p><div class="row"><button class="main" id="fitSave">Save</button><button id="fitClose">Cancel</button></div></dialog>
+<dialog id="fitDlg"><h2>Rapper fit</h2><label for="fitArtist">Rapper</label><input id="fitArtist" maxlength="60" list="fitArtists" placeholder="Who wore it"><datalist id="fitArtists"></datalist><label for="fitSong">Song or video</label><input id="fitSong" maxlength="120"><label for="fitWhat">What it is (clothes, jewelry, hat, car)</label><input id="fitWhat" maxlength="160" placeholder="black zip hoodie, camo cargos, Cuban chain"><label for="fitPhoto">Screenshot (optional). On a computer: press Windows + Shift + S, drag a box, then press Ctrl + V here.</label><input id="fitPhoto" type="file" accept="image/*"><img id="fitPreview" alt="Your screenshot" hidden style="max-width:100%;max-height:180px;object-fit:contain"><p id="fitStatus" role="status"></p><div class="row"><button class="main" id="fitSave">Save</button><button id="fitClose">Cancel</button></div></dialog>
 <dialog id="noteDlg"><h2>Song note</h2><p id="noteSong"></p><label for="noteText">Note</label><input id="noteText" maxlength="200" placeholder="What it reminds you of"><label for="notePlace">Where you were</label><input id="notePlace" maxlength="60" placeholder="The lake, work, home..."><div class="row"><button class="main" id="noteSave">Save</button><button id="noteDel">Delete note</button><button id="noteClose">Cancel</button></div></dialog>
 <dialog id="setup">
  <h2>Settings</h2>
  <label>Theme</label><div class="chips" id="themes"><button data-t="bones">Bones</button><button data-t="miami">Miami Nights</button><button data-t="midnight">Midnight</button><button data-t="cathedral">Cathedral</button><button data-t="blackout">Blackout</button><button data-t="graveyard">Graveyard</button><button data-t="ink">Ink doodles</button><button data-t="mine">My picture</button></div>
+ <label>Phone and computer sync</label><div class="row"><button id="syncNow">Turn on sync</button><button id="syncOff" hidden>Turn off</button></div><p class="none" id="syncNote">Sign in with the same Google account on both. Your keys are not synced.</p>
+ <details id="lookBox"><summary>Playback, looks and backup</summary>
  <div class="row" style="margin-bottom:10px"><button id="wallPick">Choose a picture</button><button id="compactBtn">Small song list</button></div><input type="file" id="wallFile" accept="image/*" hidden>
  <label for="gap">Same artist again only after</label><select id="gap"><option value="0">No rule</option><option value="2">2 other songs</option><option value="4">4 other songs</option><option value="6">6 other songs</option></select>
  <div class="row" style="margin-bottom:10px"><button id="autoMood">Mood by time of day: off</button></div>
  <div class="row" style="margin-bottom:10px"><button id="backupBtn">Save a backup</button><button id="restoreBtn">Restore a backup</button><button id="keysBtn">Keyboard keys</button></div><input type="file" id="restoreFile" accept=".json,application/json" hidden>
- <label>Phone and computer sync</label><div class="row"><button id="syncNow">Turn on sync</button><button id="syncOff" hidden>Turn off</button></div><p class="none" id="syncNote">Sign in with the same Google account on both. Your keys are not synced.</p>
+ </details>
+ <details id="keysBox" open><summary>Keys, playlist and town</summary>
  <label for="yt">YouTube API key</label><input id="yt" type="password" autocomplete="off">
  <label for="lfm">Last.fm API key (optional, better picks and moods)</label><input id="lfm" type="password" autocomplete="off">
  <label for="pl">Your playlist link (Public or Unlisted)</label><input id="pl" placeholder="https://www.youtube.com/playlist?list=...">
@@ -254,6 +269,7 @@ main,nav,.now,.side{scrollbar-width:none}*{scrollbar-color:var(--line) transpare
  <label for="openIn">Open the app in</label><select id="openIn"><option value="">Its own window</option><option value="default">My default browser</option></select>
  <div class="row" style="margin-bottom:10px"><button id="openNow">Open in default browser now</button><button id="audioOut2">Audio output</button></div>
  <label for="cid">Google client ID (optional, for adding to your playlists)</label><input id="cid" autocomplete="off">
+ </details>
  <p id="saved"></p><p id="setupStatus" role="status"></p>
  <div class="row"><button class="main" id="load">Link playlist</button><button id="close">Close</button></div>
 </dialog>
@@ -352,6 +368,16 @@ async function loadPlaylist(){
 const byArtist=(v,artist)=>norm(v.title+v.channel).includes(norm(artist))||(HOMES[norm(artist)]||[]).includes(norm(v.channel));
 // take turns between artists so one never fills the whole mix
 function spread(list){const by=new Map();for(const t of list){if(!by.has(t.artist))by.set(t.artist,[]);by.get(t.artist).push(t)}const out=[];while(out.length<list.length)for(const l of by.values())if(l.length)out.push(l.shift());return out}
+// every official song ever found is kept, so most mixes need no new searching
+let bank={};try{bank=JSON.parse(localStorage.getItem('bmfbank'))||{}}catch{}
+function deposit(songs){
+ for(const v of songs){const k=norm(v.artist);if(!k)continue;const list=bank[k]||=[];if(!list.some(x=>x.id===v.id))list.unshift({id:v.id,title:v.title,artist:v.artist,img:v.img,channel:v.channel,ch:v.ch});if(list.length>80)list.length=80}
+ try{localStorage.setItem('bmfbank',JSON.stringify(bank))}catch{bank={};localStorage.removeItem('bmfbank')}
+}
+function banked(artist){
+ let old=[];try{old=Object.values(JSON.parse(localStorage.getItem('bmfsearch'))||{}).flatMap(e=>e.list)}catch{}
+ return unique([...(bank[norm(artist)]||[]),...old,...store.get('mixes',[])?.flatMap(m=>m.songs)||[]].map(v=>({...v,artist}))).filter(v=>kindOf(v)==='official'&&byArtist(v,artist));
+}
 // searches are remembered for a week to save YouTube's daily limit
 async function searchVideos(q,max){
  const key=q.toLowerCase()+'|'+max;let memory={};try{memory=JSON.parse(localStorage.getItem('bmfsearch'))||{}}catch{}
@@ -374,7 +400,8 @@ async function uploads(ch){
  const j=await yt('playlistItems',{part:'snippet',playlistId:'UU'+ch.slice(2),maxResults:50});
  return shuffle(j.items.filter(i=>i.snippet.videoOwnerChannelTitle).map(i=>{const title=decode(i.snippet.title),channel=decode(i.snippet.videoOwnerChannelTitle);return{id:i.snippet.resourceId.videoId,title,artist:artistOf(title,channel),img:i.snippet.thumbnails?.medium?.url||'',channel,ch}}));
 }
-const JUNK=/\b(reaction|reacts?|reacting|review|interview|tutorial|karaoke|type beat|compilation|full album|playlist|\d+ ?hours?|shorts|trailer|explained|breakdown|tier list|ranked|ranking|behind the scenes|podcast|unboxing|vlog|how to|first time (hearing|listening))\b/i;
+const JUNK=/\b(reaction|reacts?|reacting|review|interview|tutorial|compilation|full album|playlist|\d+ ?hours?|shorts|trailer|explained|breakdown|tier list|ranked|ranking|behind the scenes|podcast|unboxing|vlog|how to|first time (hearing|listening))\b/i;
+const INST=/\b(instrumentals?|type beat|karaoke)\b|[([]\s*inst\.?\s*[)\]]/i;
 const LEAK=/\b(leak(s|ed)?|unreleased|snippet|og version)\b/i;
 const FAN=/\b(fan[ -]?(made|edit|video)|amv|mash ?up|slowed|reverb|sped ?up|nightcore|8d|bass ?boosted|ai cover|cover|remix|tribute|concept|instrumental remake)\b/i;
 const TRUSTED=/^(lyrical lemonade|worldstarhiphop|colors|g\*?59( records)?|from the block)$/i;
@@ -387,6 +414,7 @@ function isOfficial(v){
 function kindOf(v){
  const t=v.title||'';
  if(JUNK.test(t)||/react/i.test(v.channel||''))return 'junk';
+ if(INST.test(t))return 'instrumental'; // beats have their own tab, never in Discover
  if(isOfficial(v))return 'official';
  if(LEAK.test(t)||/leak|unreleased/i.test(v.channel||''))return 'leak';
  return FAN.test(t)?'fan':'other';
@@ -414,7 +442,7 @@ async function genreOf(artist){
  genres[k]=g;store.set('genres',genres);return g;
 }
 const genreHidden=t=>{if(isFollowed(t.artist))return false;const g=genres[norm(t.artist)];return (g==='country'&&!filters.country)||(g==='dadrock'&&!filters.dadrock)};
-const clean=list=>{const gone=new Set(store.get('nope',[]));return list.filter(t=>{const k=kindOf(t);return !gone.has(t.id)&&k!=='junk'&&k!=='leak'&&k!=='fan'&&!genreHidden(t)})};
+const clean=list=>{const gone=new Set(store.get('nope',[]));return list.filter(t=>{const k=kindOf(t);return !gone.has(t.id)&&k!=='junk'&&k!=='leak'&&k!=='fan'&&k!=='instrumental'&&!genreHidden(t)})};
 let sorting=false;const tried=new Set();
 async function sortGenres(){ // looks artists up slowly, a few seconds apart
  if(sorting)return;const a=library().map(t=>t.artist).find(x=>norm(x)&&!genres[norm(x)]&&!tried.has(x));if(!a)return;
@@ -424,7 +452,7 @@ const BAD=/\b(mix|playlist|compilation|full album|reaction|karaoke|tutorial|hour
 const secs=d=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d)||[];return (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)};
 async function songLength(list){ // drop shorts and very long uploads
  if(!list.length)return list;
- const j=await yt('videos',{part:'contentDetails',id:list.map(v=>v.id).join(',')});
+ let j;try{j=await yt('videos',{part:'contentDetails',id:list.map(v=>v.id).join(',')})}catch{return list} // out of YouTube's limit: keep them
  const len=Object.fromEntries(j.items.map(i=>[i.id,secs(i.contentDetails.duration)]));
  return list.filter(v=>len[v.id]>=70&&len[v.id]<=540);
 }
@@ -474,7 +502,10 @@ function reason(artist,made){
  return made==='any'?why:why+' \u00B7 '+MOODS[made][0]+' mood';
 }
 async function findNew(onlyFollowed,keep){
- const dial=onlyFollowed===true?1:store.get('dial',1),wild=new Map(),was=view;
+ const dial=onlyFollowed===true?2:dialAt(),wild=new Map(),was=view;
+ if(dial===0&&mood==='any'&&onlyFollowed!==true){const songs=unique([...liked,...added,...mine,...knownSongs,...hist]);
+  const ok=spread(shuffle(clean(songs).filter(t=>!leftOut().has(norm(t.artist))&&!tired().has(t.id)))).slice(0,25).map(t=>({...t,why:'A song you already know'}));
+  if(ok.length)return saveMix('Songs I know',ok,'any',keep,was,'Made from songs you already know. Nothing new in it.')}
  if(!$('yt').value.trim()){$('setup').showModal();return say('Add your YouTube key first.')}
  const w=weights();
  if(!Object.keys(w).length)return say('Link a playlist or like some songs first.');
@@ -483,13 +514,18 @@ async function findNew(onlyFollowed,keep){
  const names=new Map();for(const [a,n] of Object.entries(w)){const k=norm(a);if(!k||no.has(k))continue;const e=names.get(k)||{name:a,n:0};e.n+=n;names.set(k,e)}
  const ranked=[...names.values()].sort((x,y)=>y.n-x.n).slice(0,40).map(e=>[e.name,e.n*(.6+Math.random())]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
  // two followed artists, then one more from the rest of your music
- const mineFirst=shuffle(ranked.filter(isFollowed)),rest=ranked.filter(a=>!isFollowed(a));
+ const times=new Map();for(const t of [...mine,...ytTaste,...ours('mine')]){const k=norm(t.artist);times.set(k,(times.get(k)||0)+1)}
+ const yours=new Set([...followed(),...[...liked,...added,...knownSongs,...ours('liked'),...ours('added')].map(t=>t.artist)].map(norm));for(const [k,n] of times)if(n>1)yours.add(k);
+ const familiar=ranked.filter(a=>yours.has(norm(a))),own=familiar.length?familiar:ranked;
+ const mineFirst=shuffle(own.filter(isFollowed)),rest=own.filter(a=>!isFollowed(a));
  const seeds=onlyFollowed===true?mineFirst:[];
  if(onlyFollowed!==true)while(mineFirst.length||rest.length)seeds.push(...mineFirst.splice(0,2),...rest.splice(0,1));
- if(onlyFollowed!==true&&dial===0){const top=new Set([...names.values()].sort((x,y)=>y.n-x.n).slice(0,10).map(e=>e.name));seeds.splice(0,seeds.length,...seeds.filter(a=>top.has(a)))}
- if(dial===2){const picks=recommend(8);for(const p of picks)wild.set(p.name,p.why);const known=seeds.splice(0);for(let i=0;i<Math.max(known.length,picks.length);i++)seeds.push(...[picks[i]?.name,known[i]].filter(Boolean))}
+ if(onlyFollowed!==true&&dial<2){const top=new Set([...names.values()].sort((x,y)=>y.n-x.n).slice(0,dial?16:8).map(e=>e.name));seeds.splice(0,seeds.length,...seeds.filter(a=>top.has(a)))}
+ // 3: one new artist after every three of yours. 4: every other one is new
+ if(dial>2){const picks=recommend(dial===4?8:3),gap_=dial===4?1:3;for(const p of picks)wild.set(p.name,p.why);const known=seeds.splice(0);
+  while(known.length||picks.length){if(dial===4&&picks.length)seeds.push(picks.shift().name);seeds.push(...known.splice(0,gap_));if(dial===3&&picks.length)seeds.push(picks.shift().name)}}
  if(!seeds.length){render();return say('Every artist it knows here is one you disliked. Tap a name under "Left out" to allow them again.')}
- const found=[],GOAL=18;say('Reading your taste...');let problem=null,searches=0;
+ const found=[],GOAL=40;say('Reading your taste...');let problem=null,searches=0;
  // with only a few favorite artists, take more from each and search wider
  const per=Math.max(3,Math.ceil(GOAL/Math.max(1,Math.min(seeds.length,6)))),words=seeds.length<=4?shuffle(['official','official music video','official audio']):[shuffle(['official','official music video','official'])[0]];
  try{
@@ -501,15 +537,18 @@ async function findNew(onlyFollowed,keep){
     if(!tags.slice(0,10).some(t=>MOODS[made][1].test(t.name.toLowerCase())))continue}
    let took=0;
    const home=made==='any'&&channels[norm(artist)];
-   for(const word of home?[null,...words]:words){
+   const stock=made==='any'||made==='smoke'?banked(artist).filter(v=>!used.has(v.id)&&!offered.has(v.id)&&(made!=='smoke'||SMOKING.test(v.title))):[];
+   for(const word of ['bank',...(home?[null]:[]),...words]){
     if(took>=per||found.length>=GOAL||searches>=14)break;
     let results;
-    if(word===null){try{results=await uploads(home)}catch{continue}}
-    else{searches++;try{results=await searchVideos(`${artist} ${MOODS[made][2]} ${word}`,40)}catch(e){problem=e;break}}
+    if(word==='bank')results=shuffle(stock);
+    else if(problem)break;
+    else if(word===null){try{results=await uploads(home);deposit(results.map(v=>({...v,artist})).filter(v=>kindOf(v)==='official'&&byArtist(v,artist)))}catch{continue}}
+    else{searches++;try{results=await searchVideos(`${artist} ${MOODS[made][2]} ${word}`,40);deposit(results.map(v=>({...v,artist})).filter(v=>kindOf(v)==='official'&&byArtist(v,artist)))}catch(e){problem=e;break}}
     const hits=results.map(v=>({...v,artist}))
-     .filter(v=>kindOf(v)==='official'&&byArtist(v,artist)&&!used.has(v.id)&&!/\b(live|visuali[sz]er|trailer|mix)\b/i.test(v.title));
-    const long=await songLength(hits);
-    for(const v of dial===2?shuffle(long):long.sort((x,y)=>quality(y,artist)-quality(x,artist))){
+     .filter(v=>kindOf(v)==='official'&&byArtist(v,artist)&&!used.has(v.id)&&!/\b(live|visuali[sz]er|trailer|mix)\b/i.test(v.title)&&(made!=='smoke'||SMOKING.test(v.title)));
+    const long=word==='bank'?hits:await songLength(hits);
+    for(const v of dial===4?shuffle(long):long.sort((x,y)=>quality(y,artist)-quality(x,artist))){
      const t=norm(artist+cleanTitle(v.title,artist));if(titles.has(t))continue;
      titles.add(t);used.add(v.id);
      if(v.ch&&ownChannel(v,artist)&&channels[norm(artist)]!==v.ch){channels[norm(artist)]=v.ch;store.set('channels',channels)}
@@ -522,21 +561,26 @@ async function findNew(onlyFollowed,keep){
  }catch(e){problem=e}
  let repeats=0;
  if(found.length<8)for(const v of shuffle(again)){if(found.length>=GOAL)break;found.push(v);from.add(v.artist);repeats++}
- if(dial===0&&found.length)for(const t of shuffle(clean(liked)).filter(t=>!found.some(f=>f.id===t.id)).slice(0,5))found.push({...t,why:'A favorite you liked'});
- if(!found.length){if(problem)throw problem;return say(`No official songs found for that mood and those filters. Looked at: ${seeds.slice(0,6).join(', ')}. Try "Any", or add songs from more artists.`)}
- const name=(made==='any'?'Bones Mix':MOODS[made][0]+' Mix')+' - '+new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
- found.splice(0,found.length,...spread(found));
- mixes=[{name,mood:made,songs:found},...mixes].slice(0,24);mood=made;mix=0;view='finds';
- seen=[...seen,...found.map(v=>v.id)].slice(-1000);
- store.set('mixes',mixes);store.set('seen',seen);render();
- say(`Saved "${name}" with ${found.length} songs from ${[...from].slice(0,5).join(', ')}.`+(repeats?` ${repeats} were suggested before.`:'')+(seeds.length<4?' Add or like songs from more artists for more variety.':'')+(problem?' Some artists were skipped: '+problem.message:''));
- if(keep&&current){queue=[...queue.slice(0,pos+1),...found.filter(t=>t.id!==current.id)];queueSource=null;view=was;render();renderNow();toast('Up next is refreshed.')}else play(0);
+ if(dial<2&&found.length)for(const t of shuffle(clean(liked)).filter(t=>!found.some(f=>f.id===t.id)).slice(0,dial?3:8))found.push({...t,why:'A favorite you liked'});
+ const limited=problem&&/daily limit/i.test(problem.message);
+ if(limited&&found.length<12)for(const t of shuffle(unique([...clean(own.flatMap(banked)),...clean([...liked,...added,...mine])])).filter(t=>!found.some(f=>f.id===t.id)&&!no.has(norm(t.artist))&&(made!=='smoke'||SMOKING.test(t.title)))){if(found.length>=GOAL)break;found.push({...t,why:'Already found earlier'});from.add(t.artist)}
+ if(!found.length){if(problem&&!limited)throw problem;if(limited)return say('No saved songs fit yet. YouTube allows new searches again at midnight Pacific.');return say(`No official songs found for that mood and those filters. Looked at: ${seeds.slice(0,6).join(', ')}. Try "Any", or add songs from more artists.`)}
+ const name=made==='any'?'Bones Mix':MOODS[made][0]+' Mix';
+ saveMix(name,spread(found),made,keep,was,`Saved with ${found.length} songs from ${[...from].slice(0,5).join(', ')}.`+(repeats?` ${repeats} were suggested before.`:'')+(limited?' Some are ones found earlier; new ones come back after midnight Pacific.':problem?' Some artists were skipped: '+problem.message:''));
+}
+function saveMix(kind,songs,made,keep,was,note){
+ const name=kind+' - '+new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ mixes=[{name,mood:made,songs},...mixes].slice(0,24);mood=made;mix=0;view='finds';
+ seen=[...seen,...songs.map(v=>v.id)].slice(-1000);
+ store.set('mixes',mixes);store.set('seen',seen);render();say(note);
+ if(keep&&current){queue=[...queue.slice(0,pos+1),...songs.filter(t=>t.id!==current.id)];queueSource=null;view=was;render();renderNow();toast('Up next is refreshed.')}else play(0);
 }
 
 const MOODS={any:['Any',null,''],street:['Street',/gangsta|drill|street|trap|hardcore|southern rap|memphis/,'street'],emo:['Emo',/emo|emo rap|cloud rap|depress|sadboy/,'emo'],style:['Style',/swag|pop rap|trap|plugg|rage|hyperpop|fashion/,'flex'],
- underground:['Underground',/underground|memphis|phonk|horrorcore|cloud rap/,'underground'],dark:['Dark',/horrorcore|dark|phonk|memphis|industrial/,'dark'],smoke:['Smoke',/cloud rap|chill|lo-?fi|stoner|weed|west coast/,'smoke'],
+ underground:['Underground',/underground|memphis|phonk|horrorcore|cloud rap/,'underground'],dark:['Dark',/horrorcore|dark|phonk|memphis|industrial/,'dark'],smoke:['Stoner',null,'smoke weed'],
  chill:['Chill',/chill|mellow|ambient|downtempo|lo-?fi|acoustic|soft|dream pop|cloud rap/,'chill'],hype:['Hype',/hype|energetic|trap|hardcore|workout|rage|drill|crunk|punk/,'hype'],sad:['Sad',/sad|melanchol|emo\b|heartbreak|depress|ballad/,'sad'],
- love:['Love',/love|romantic|r&b|rnb|soul/,'love'],night:['Night drive',/night|synthwave|atmospheric|cloud rap|trip-?hop|dark|alternative r|phonk/,'late night'],party:['Party',/party|dance|club|crunk|pop rap|disco|funk|reggaeton/,'party'],oldschool:['Old school',/old.?school|90s|boom ?bap|golden era/,'classic']};
+ love:['Love',/love|romantic|r&b|rnb|soul/,'love'],night:['Night drive',/night|synthwave|atmospheric|cloud rap|trip-?hop|dark|alternative r|phonk/,'late night'],party:['Party',/party|dance|club|crunk|pop rap|disco|funk|reggaeton/,'party']};
+const SMOKING=/\b(smok\w*|weed|blunts?|joints?|kush|dope|za|420|4 ?20|roll(ing|ed)? ?up|bong|ston(ed|er)|reefer|high|loud pack|gas pack|marijuana|mary jane|indica|sativa|backwoods?)\b/i;
 let knownSongs=store.get('knownSongs',[]),ytTaste=store.get('ytTaste',[]),dad=store.get('dad',[]),added=store.get('added',[]);
 // artists you follow come first in mixes and are never filtered out
 let follows=store.get('follows',[]),skips=store.get('skips',{});
@@ -575,17 +619,20 @@ const PAGES={home:['Home','M3 11l9-8 9 8M5 10v10h14V10'],search:['Search','M11 4
  maybe:['Maybe','M9 9a3 3 0 116 0c0 2-3 2.500-3 5M12 18v.5'],dad:['Dad & me','M8 11a3 3 0 100-6 3 3 0 000 6zM17 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5zM2 20c0-4 3-6 6-6s6 2 6 6M15 15c4-1 7 1 7 5'],releases:['Releases & shows','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],mine:['My songs','M4 6h12M4 12h12M4 18h8M19 10v9'],lists:['Playlists','M5 4v16M10 4v16M15 5l4 14'],fav:['Likes','M12 20S3 14 3 8.500A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.500C21 14 12 20 12 20z'],
  yt:['My YouTube','M4 6h16v12H4zM10 9l5 3-5 3z'],
  artists:['New artists','M10 4a4 4 0 100 8 4 4 0 000-8zM3 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6'],
- leaks:['Leaks','M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z'],dig:['Crate dig','M4 5h16v14H4zM8 9v6M12 7v10M16 10v4'],blind:['Blind test','M3 3l18 18M10 6a9 9 0 0111 6 10 10 0 01-2 3M6 8a10 10 0 00-3 4c3 6 9 8 14 5'],smart:['Smart folders','M3 6h7l2 2h9v11H3z'],taste:['Your taste','M5 20v-8M12 20V4M19 20v-11'],diary:['Song diary','M6 4h12v16H6zM9 8h6M9 12h6'],fits:['Fits','M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3c-1 3-7 3-8 0z'],send:['Send to YouTube','M12 16V4M7 9l5-5 5 5M5 20h14'],fan:['Fan made','M12 4l2.500 5 5.500.8-4 3.900 1 5.500-5-2.600-5 2.600 1-5.500-4-3.900 5.500-.8z'],top:["Today's top",'M5 20v-8M12 20V4M19 20v-5'],history:['History','M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2']};
+ inst:['Instrumentals','M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z'],leaks:['Leaks','M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z'],dig:['Crate dig','M4 5h16v14H4zM8 9v6M12 7v10M16 10v4'],blind:['Blind test','M3 3l18 18M10 6a9 9 0 0111 6 10 10 0 01-2 3M6 8a10 10 0 00-3 4c3 6 9 8 14 5'],smart:['Smart folders','M3 6h7l2 2h9v11H3z'],taste:['Your taste','M5 20v-8M12 20V4M19 20v-11'],diary:['Song diary','M6 4h12v16H6zM9 8h6M9 12h6'],shots:['Video clips','M4 7h11v10H4zM15 10l5-3v10l-5-3z'],bars:['My bars','M5 5h14v10H9l-4 4zM9 9h6M9 12h4'],fits:['Fits','M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3c-1 3-7 3-8 0z'],send:['Send to YouTube','M12 16V4M7 9l5-5 5 5M5 20h14'],fan:['Fan made','M12 4l2.500 5 5.500.8-4 3.900 1 5.500-5-2.600-5 2.600 1-5.500-4-3.900 5.500-.8z'],top:["Today's top",'M5 20v-8M12 20V4M19 20v-5'],history:['History','M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2']};
 const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const GROUPS=[['Home',['home'],'home'],['Search',['search'],'search'],['Discover',['finds','follow','dig','blind','artists'],'finds'],
- ['My music',['mine','fav','maybe','dad','fits','lists','smart','yt','leaks','fan','send'],'lists'],['Releases & shows',['releases'],'releases'],['History',['history','top','taste','diary'],'history']];
+ ['My music',['mine','fav','lists','inst','maybe','dad','smart','yt','leaks','fan','send'],'lists'],['Study',['bars','shots','fits'],'bars'],['Releases & shows',['releases'],'releases'],['History',['history','top','taste','diary'],'history']];
+const TUCKED=new Set(['maybe','dad','smart','yt','leaks','fan','send']);let subMore=false;
 const lastIn={},groupOf=v=>GROUPS.find(g=>g[1].includes(v));
 for(const g of GROUPS){const [name,pages,pic]=g,b=button('',()=>go(lastIn[name]||pages[0]));b.dataset.v=pages[0];b.innerHTML=icon(PAGES[pic][1]);b.append(el('span',name));$('navs').append(b)}
 for(const [id,name,d] of [['settings','Settings','M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4']]){$(id).innerHTML=icon(d);$(id).append(el('span',name))}
 function paintNav(){
  const [name,pages]=groupOf(view);lastIn[name]=view;
  [...$('navs').children].forEach((b,i)=>b.className=GROUPS[i][0]===name?'on':'');
- $('subnav').replaceChildren(...(pages.length>1?pages.map(p=>{const b=button(PAGES[p][0],()=>go(p),p===view?'main':'');b.dataset.v=p;return b}):[]));
+ const tabs=pages.length>1?pages.filter(p=>subMore||p===view||!TUCKED.has(p)).map(p=>{const b=button(PAGES[p][0],()=>go(p),p===view?'main':'');b.dataset.v=p;return b}):[];
+ if(pages.some(p=>TUCKED.has(p)))tabs.push(button(subMore?'Less':'More',()=>{subMore=!subMore;paintNav()}));
+ $('subnav').replaceChildren(...tabs);
  $('recapBtn').hidden=name!=='History';
 }
 function go(v){if(typeof stopClip==='function'&&v!==view)stopClip();view=v;document.querySelector('.app').classList.remove('theater');$('listFind').value='';store.set('lastView',v);say('');render();document.querySelector('main').scrollTop=0}
@@ -599,13 +646,13 @@ function shown(){
   return [...clean(local).slice(0,40),...clean(found).filter(f=>!local.some(t=>t.id===f.id)).sort((a,b)=>(kindOf(b)==='official')-(kindOf(a)==='official'))]}
  if(view==='finds')return mixes[mix]&&inMood(mixes[mix])?clean(mixes[mix].songs):[];
  if(view==='mine')return [...added,...clean(mine).filter(t=>!added.some(a=>a.id===t.id))];if(view==='lists')return lists[listAt]?.songs||[];
- if(view==='maybe')return maybes;if(view==='dad')return dad;if(view==='leaks')return kindList('leak');if(view==='fan')return kindList('fan');
+ if(view==='maybe')return maybes;if(view==='dad')return dad;if(view==='inst')return unique([...kindList('instrumental'),...store.get('beats',[])]);if(view==='leaks')return kindList('leak');if(view==='fan')return kindList('fan');
  if(view==='artists'||view==='releases'||view==='follow'||EXTRA.includes(view))return [];
  if(view==='fav')return favTab==='liked'?clean(unique([...liked,...ours('liked')])):favTab==='known'?knownSongs:clean(topSongs('all',new Date(),50).songs);
  if(view==='yt')return clean(ytSongs);if(view==='top')return clean(topSongs('day',new Date(),10).songs);return clean(hist);
 }
-const EXTRA=['fits','send','dig','blind','smart','taste','diary'];
-const EMPTY={fits:'',dig:'',blind:'',smart:'',taste:'',diary:'',send:'',artists:'',yt:'Press "Find my playlists", then choose one.',home:'Nothing played yet.',search:'Type to search your songs, or search all of YouTube.',finds:'No mix here yet. Press "Make me a playlist".',mine:'Paste a song link above, or link your playlist in Settings.',lists:'No app playlists yet. Use the three dots on any song.',fav:'Like a song, or listen for a bit, and it shows here.',maybe:'Press Maybe on a song and it waits here.',dad:'Songs you and your dad both like. Press "Dad & me" under the video to add one.',releases:'',follow:'',leaks:'No leaks in your playlists or likes.',fan:'No fan made songs in your playlists or likes.',top:'Listen for a bit and today\'s top songs show here.',history:'Nothing played yet.'};
+const EXTRA=['shots','bars','fits','send','dig','blind','smart','taste','diary'];
+const EMPTY={shots:'',bars:'',fits:'',dig:'',blind:'',smart:'',taste:'',diary:'',send:'',artists:'',yt:'Press "Find my playlists", then choose one.',home:'Nothing played yet.',search:'Type to search your songs, or search all of YouTube.',finds:'No mix here yet. Press "Make me a playlist".',mine:'Paste a song link above, or link your playlist in Settings.',lists:'No app playlists yet. Use the three dots on any song.',fav:'Like a song, or listen for a bit, and it shows here.',maybe:'Press Maybe on a song and it waits here.',dad:'Songs you and your dad both like. Press "Dad & me" under the video to add one.',releases:'',follow:'',inst:'No instrumentals yet. Type a song or artist above and press Find instrumentals.',leaks:'No leaks in your playlists or likes.',fan:'No fan made songs in your playlists or likes.',top:'Listen for a bit and today\'s top songs show here.',history:'Nothing played yet.'};
 function row(t,i,from,sub){
  const li=el('li'),img=new Image(),d=el('div');img.src=t.img||'';img.alt='';
  d.append(el('span',t.title),el('small',(kindOf(t)==='official'?'\u2713 Official \u00B7 ':'')+(sub||t.why||t.artist)));
@@ -624,7 +671,7 @@ function render(){
  const hour=new Date().getHours();
  $('title').textContent=view==='home'?(hour<5?'Late night session':hour<12?'Good morning':hour<18?'Good afternoon':'Good evening'):PAGES[view][0];
  paintNav();
- $('moods').hidden=!finding;$('favs').hidden=view!=='fav';$('searchTools').hidden=view!=='search';$('songTools').hidden=view!=='mine';renderSuggest();$('home').hidden=view!=='home';$('ytTools').hidden=view!=='yt';$('listTools').hidden=['home','artists','releases','follow',...EXTRA].includes(view);$('sendBox').hidden=!EXTRA.includes(view);if(EXTRA.includes(view))renderExtra();$('dialRow').hidden=view!=='finds';$('followBox').hidden=view!=='follow';if(view==='follow')renderFollows();$('sortTools').hidden=['home','artists','releases','follow','search',...EXTRA].includes(view);$('relBox').hidden=view!=='releases';if(view==='releases')renderReleases();$('filters').hidden=!['finds','artists'].includes(view);paintFilters();renderLeftOut();renderRecs();$('artistsBox').hidden=view!=='artists';if(view==='artists')renderArtists();
+ $('moods').hidden=!finding;$('favs').hidden=view!=='fav';$('searchTools').hidden=view!=='search';$('songTools').hidden=view!=='mine';$('instTools').hidden=view!=='inst';renderSuggest();$('home').hidden=view!=='home';$('ytTools').hidden=view!=='yt';$('listTools').hidden=['home','artists','releases','follow',...EXTRA].includes(view);$('sendBox').hidden=!EXTRA.includes(view);if(EXTRA.includes(view))renderExtra();$('dialRow').hidden=view!=='finds';$('followBox').hidden=view!=='follow';if(view==='follow')renderFollows();$('sortTools').hidden=['home','artists','releases','follow','search',...EXTRA].includes(view);$('relBox').hidden=view!=='releases';if(view==='releases')renderReleases();$('filters').hidden=!['finds','artists'].includes(view);paintFilters();renderLeftOut();renderRecs();$('artistsBox').hidden=view!=='artists';if(view==='artists')renderArtists();
  $('find').hidden=!finding;$('mixes').hidden=!finding||!mixes.some(inMood);$('lists').hidden=view!=='lists'||!lists.length;
  $('drop').hidden=!((view==='lists'&&lists.length)||(view==='history'&&hist.length));
  $('drop').textContent=view==='history'?'Clear history':'Delete';
@@ -1070,19 +1117,174 @@ $('askYes').onclick=async()=>{
 const cleanTitle=(t,artist)=>{let x=t.replace(/[([][^)\]]*(official|video|audio|lyric|visuali[sz]er|\bhd\b|4k|remaster|feat\.?|\bft\.?)[^)\]]*[)\]]/gi,'').split(' | ')[0];
  const m=x.split(/\s+[-–—]\s+/);if(m.length>1&&norm(m[0]).includes(norm(artist)))x=m.slice(1).join(' - ');
  return x.replace(/\s+(feat\.?|ft\.?)\s.*$/i,'').replace(/^["“]|["”]$/g,'').trim()};
-let lyricsFor=null;
+let lyricsFor=null,lyricLines=[],lyricSong=null,lyricAt=-1,lyricShift=0,pickedLines=new Set(),rhymesOn=store.get('rhymes',true),bars_=store.get('bars',[]);
+// a rough "how does the end of this word sound" from its spelling
+const SKIP=new Set('a an and are as at be but by do for from got had has he her him his i if im in is it its me my no not of on or our she so that the their them then they this to too up us was we with ya yeah you your'.split(' '));
+function sound(word){
+ let w=word.toLowerCase().replace(/in['’]$/,'ing').replace(/[^a-z]/g,'');
+ if(w.length<2||SKIP.has(w))return '';
+ w=w.replace(/(?<=[^s])s$/,'').replace(/z$/,'s').replace(/ck/g,'k').replace(/ph/g,'f')
+  .replace(/igh/g,'I').replace(/ough?t$/,'ot').replace(/(ay|ai|ey|eigh)/g,'A').replace(/(ee|ea)/g,'E').replace(/(oa|ow$)/g,'O').replace(/(oo|ew|ue$)/g,'U').replace(/(ou|ow)/g,'W')
+  .replace(/a([^aeiouAEIOUW])e$/,'A$1').replace(/i([^aeiouAEIOUW])e$/,'I$1').replace(/o([^aeiouAEIOUW])e$/,'O$1').replace(/u([^aeiouAEIOUW])e$/,'U$1')
+  .replace(/^([^aeiouAEIOUW]+)y$/,'$1I').replace(/(er|ir|ur)/g,'R').replace(/(.)\1/g,'$1');
+ const parts=w.match(/[aeiouyAEIOUWR]+[^aeiouyAEIOUWR]*/g);
+ if(!parts)return '';
+ // endings like -er, -ing and -y rhyme on the syllable before them too
+ const last=parts.at(-1);
+ return parts.length>1&&/^(R|ing|in|y|a|el|le|en|on)$/.test(last)?parts.at(-2)+last:last.replace(/ng$/,'n');
+}
+// words get a color when a different word with the same ending sound sits within a few lines
+function rhymes(lines){
+ const words=[];lines.forEach((text,line)=>(text.match(/[A-Za-z'’]+/g)||[]).forEach((w,i)=>{const k=sound(w);if(k)words.push({w:w.toLowerCase(),k,line,i})}));
+ const hit=new Map(),colors=new Map();let next=0;
+ for(const x of words){
+  if(!words.some(y=>y.k===x.k&&y.w!==x.w&&Math.abs(y.line-x.line)<=2))continue;
+  if(!colors.has(x.k))colors.set(x.k,next++%6);
+  hit.set(x.line+':'+x.i,colors.get(x.k));
+ }
+ return hit;
+}
+function paintLine(node,text,line,hit){
+ let i=0;node.replaceChildren(...text.split(/([A-Za-z'’]+)/).map(part=>{
+  if(!/^[A-Za-z'’]+$/.test(part))return document.createTextNode(part);
+  const c=hit.get(line+':'+i++);return c==null?document.createTextNode(part):el('mark',part,'rh r'+c);
+ }));
+}
+function parseLyrics(hit){
+ const timed=[...(hit.syncedLyrics||'').matchAll(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/gm)].map(m=>({at:+m[1]*60+ +m[2],text:m[3].trim()}));
+ return timed.length?timed:(hit.plainLyrics||'').split('\n').map(text=>({at:null,text:text.trim()}));
+}
+function paintLyrics(){
+ const hit=rhymesOn?rhymes(lyricLines.map(l=>l.text)):new Map();
+ $('lyrics').replaceChildren(...lyricLines.map((l,i)=>{const p=el('p',null,(i===lyricAt?'now-line ':'')+(pickedLines.has(i)?'picked':''));paintLine(p,l.text,i,hit);
+  if(l.text)p.onclick=()=>{pickedLines.has(i)?pickedLines.delete(i):pickedLines.add(i);p.classList.toggle('picked');paintPicked()};return p}));
+ const timed=lyricLines.some(l=>l.at!=null);
+ $('lyricsTools').hidden=!lyricLines.length;$('earlier').hidden=$('later').hidden=!timed;
+ $('rhymeBtn').textContent='Rhyme colors: '+(rhymesOn?'on':'off');paintPicked();
+}
+function paintPicked(){$('saveBars').hidden=!pickedLines.size;$('saveBars').textContent=`Save ${pickedLines.size} line${pickedLines.size>1?'s':''} to My bars`}
+function clearLyrics(){lyricLines=[];lyricAt=-1;lyricShift=0;pickedLines=new Set();paintLyrics()}
 async function showLyrics(song,length){
  const title=cleanTitle(song.title,song.artist);
  const u=new URL('https://lrclib.net/api/search');u.searchParams.set('track_name',title);u.searchParams.set('artist_name',song.artist);
  let hit=null,note='No close match, so no lyrics are shown.';
  try{const list=await (await fetch(u)).json();
-  hit=list.find(r=>!r.instrumental&&r.plainLyrics&&norm(r.trackName)===norm(title)&&norm(r.artistName)===norm(song.artist)&&Math.abs(r.duration-length)<=3)}
+  const close=list.filter(r=>!r.instrumental&&r.plainLyrics&&norm(r.trackName)===norm(title)&&norm(r.artistName)===norm(song.artist)&&Math.abs(r.duration-length)<=3);
+  hit=close.find(r=>r.syncedLyrics)||close[0]}
  catch{note='Lyrics could not be loaded.'}
  if(lyricsFor!==song.id)return;
- $('lyricsNote').textContent=hit?'Matched by artist, title and length. From LRCLIB, written by its users, so mistakes are possible.':note;
- $('lyrics').textContent=hit?hit.plainLyrics:'';
+ clearLyrics();lyricSong=song;
+ if(hit)lyricLines=parseLyrics(hit);
+ $('lyricsNote').textContent=hit?(lyricLines[0]?.at!=null?'The current line lights up.':'No timing for this song, so no line lights up.')+' Tap lines to save them. Rhyme colors are a best guess. Lyrics from LRCLIB users.':note;
+ paintLyrics();
+}
+function followLyrics(){
+ if(!ready||!current||lyricSong?.id!==current.id||$('lyricsBox').hidden||player.getVideoData?.().video_id!==current.id)return;
+ const t=(player.getCurrentTime?.()||0)+lyricShift;let i=-1;
+ for(let n=0;n<lyricLines.length;n++)if(lyricLines[n].at!=null&&lyricLines[n].at<=t+.15)i=n;
+ if(i===lyricAt)return;
+ const rows=$('lyrics').children;rows[lyricAt]?.classList.remove('now-line');lyricAt=i;
+ const row_=rows[i];if(!row_)return;row_.classList.add('now-line');
+ const box=$('panes'),a=row_.getBoundingClientRect(),b=box.getBoundingClientRect();
+ box.scrollBy({top:a.top-b.top-box.clientHeight/2+a.height/2,behavior:'smooth'});
+}
+setInterval(followLyrics,250);
+$('rhymeBtn').onclick=()=>{rhymesOn=!rhymesOn;store.set('rhymes',rhymesOn);paintLyrics()};
+$('earlier').onclick=()=>{lyricShift+=.5;lyricAt=-1;paintLyrics()};$('later').onclick=()=>{lyricShift-=.5;lyricAt=-1;paintLyrics()};
+$('saveBars').onclick=()=>{
+ const rows=[...pickedLines].sort((a,b)=>a-b).map(i=>lyricLines[i]);if(!rows.length||!lyricSong)return;
+ const at=rows[0].at;
+ bars_=[{id:'b'+Date.now().toString(36),video:lyricSong.id,song:lyricSong.title,artist:lyricSong.artist,img:lyricSong.img,at:at==null?null:Math.max(0,at-lyricShift),text:rows.map(r=>r.text).join('\n'),note:''},...bars_];
+ store.set('bars',bars_);pickedLines=new Set();paintLyrics();say('Saved. Find it in My music, My bars.');toast('Saved to My bars.');
+};
+/* my bars: favorite lines to study */
+let barFind='';
+function renderBars(){
+ const find=el('input');find.type='search';find.placeholder='Search your bars, artists or notes';find.value=barFind;find.setAttribute('aria-label','Search your bars');
+ const list=el('div'),look=q_=>openOutside('https://www.google.com/search?q='+encodeURIComponent(q_));
+ const fill_=()=>{
+  const w=barFind.toLowerCase(),mine_=bars_.filter(x=>(x.text+' '+x.artist+' '+x.song+' '+x.note).toLowerCase().includes(w));
+  list.replaceChildren(...mine_.map(x=>{
+   const card_=el('div',null,'bar-card'),lines=x.text.split('\n'),hit=rhymes(lines);
+   lines.forEach((text,i)=>{const p=el('p',null,'l');paintLine(p,text,i,hit);card_.append(p)});
+   card_.append(el('small',x.artist+' · '+x.song));
+   const note=el('textarea');note.placeholder='Your notes: what it means, why it hits, how the rhyme works';note.value=x.note;note.setAttribute('aria-label','Notes on this bar');
+   note.onchange=()=>{x.note=note.value;store.set('bars',bars_)};
+   const acts=el('div',null,'tools'),end=(lines.at(-1).match(/[A-Za-z'’]+/g)||[]).at(-1);
+   acts.append(button('Play this part',()=>{queueSource=null;queue=[{id:x.video,title:x.song,artist:x.artist,img:x.img}];seekTo=x.at||0;start(0)},'main'),
+    button('Meaning on Genius',()=>openOutside('https://genius.com/search?q='+encodeURIComponent(x.artist+' '+cleanTitle(x.song,x.artist)))),
+    button('Research this line',()=>look(x.artist+' "'+lines[0]+'" meaning')));
+   if(end)acts.append(button('Words that rhyme with '+end,()=>look('words that rhyme with '+end)));
+   acts.append(button('Delete',()=>{const old=bars_;bars_=bars_.filter(y=>y.id!==x.id);store.set('bars',bars_);render();toast('Bar deleted.',()=>{bars_=old;store.set('bars',bars_);render()})}));
+   card_.append(note,acts);return card_;
+  }));
+  if(!mine_.length)list.append(el('p',bars_.length?'None of your bars match.':'Nothing saved yet. Play a song, open Lyrics, tap the lines you love, then press Save.'));
+ };
+ find.oninput=()=>{barFind=find.value;fill_()};
+ const top=el('div',null,'tools');top.append(find);fill_();$('sendBox').replaceChildren(top,list);
 }
 
+/* video clips: parts of music videos to study. Only the times are saved; the video plays from YouTube */
+let shots=store.get('shots',[]),shotFrom=null,looping=null,shotTag='';
+const TAGS=['Camera moves','Angles','Transitions','Lighting','Color','Editing to the beat','Location','Performance','Outfit','Effects'];
+const saveShots=()=>store.set('shots',shots);
+function paintShotBtn(){$('shotBtn').textContent=shotFrom?'End clip (from '+clock(shotFrom.start)+')':looping?'Stop loop':'Clip';$('shotBtn').classList.toggle('main',!!(shotFrom||looping))}
+function stopLoop(){looping=null;if(ready)player.setPlaybackRate?.(+$('speed').value);paintShotBtn()}
+$('shotBtn').onclick=()=>{
+ if(looping&&!shotFrom)return stopLoop();
+ if(!ready||!current)return toast('Play a video first.');
+ const t=Math.floor((player.getCurrentTime?.()||0)*10)/10;
+ if(!shotFrom){shotFrom={video:current.id,start:t};paintShotBtn();return toast('Clip started. Press End clip where it should stop.')}
+ if(t<shotFrom.start+1){shotFrom=null;paintShotBtn();return toast('That clip was too short. Press Clip to try again.')}
+ shots=[{id:'s'+Date.now().toString(36),video:current.id,song:current.title,artist:current.artist,img:current.img,start:shotFrom.start,end:t,tags:[],note:''},...shots];
+ shotFrom=null;saveShots();paintShotBtn();if(view==='shots')render();toast('Clip saved to My music, Video clips.');
+};
+function playShot(x,rate){
+ looping=x;shotFrom=null;queueSource=null;
+ if(current?.id===x.video&&ready){player.seekTo(x.start,true);player.playVideo()}else{queue=[{id:x.video,title:x.song,artist:x.artist,img:x.img}];seekTo=x.start;start(0)}
+ const set=()=>{if(looping===x&&ready)player.setPlaybackRate?.(rate)};set();setTimeout(set,1500);paintShotBtn();
+}
+setInterval(()=>{
+ if(!ready||!current)return;
+ if(shotFrom&&shotFrom.video!==current.id){shotFrom=null;paintShotBtn()}
+ if(!looping)return;
+ if(current.id!==looping.video)return stopLoop();
+ if(player.getVideoData?.().video_id===current.id&&player.getCurrentTime()>=looping.end)player.seekTo(looping.start,true);
+},200);
+function renderShots(){
+ const chips=el('div',null,'chips'),used=TAGS.filter(t=>shots.some(x=>x.tags.includes(t)));
+ if(!used.includes(shotTag))shotTag='';
+ if(used.length)chips.append(...['',...used].map(t=>button(t||'All',()=>{shotTag=t;render()},shotTag===t?'main':'')));
+ const grid=el('div',null,'fits');
+ for(const x of shots.filter(x=>!shotTag||x.tags.includes(shotTag))){
+  const box=el('div',null,'fit'),pic=new Image();pic.src=x.img||'';pic.alt='';
+  const tags=el('div',null,'chips tags');tags.append(...TAGS.map(t=>button(t,()=>{x.tags=x.tags.includes(t)?x.tags.filter(y=>y!==t):[...x.tags,t];saveShots();render()},x.tags.includes(t)?'main':'')));
+  const note=el('textarea');note.placeholder='What to copy: how it was shot, lit and cut';note.value=x.note;note.setAttribute('aria-label','Notes on this clip');note.onchange=()=>{x.note=note.value;saveShots()};
+  const nudge=(key,by)=>()=>{x[key]=Math.max(0,Math.round((x[key]+by)*10)/10);if(x.end<x.start+1)x.end=x.start+1;saveShots();render()};
+  const play_=el('div',null,'tools');play_.append(button('Loop it',()=>playShot(x,1),'main'),button('Half speed',()=>playShot(x,.5)),button('Quarter speed',()=>playShot(x,.25)));
+  const trim=el('div',null,'tools');trim.append(button('Start earlier',nudge('start',-.5)),button('Start later',nudge('start',.5)),button('End earlier',nudge('end',-.5)),button('End later',nudge('end',.5)));
+  const more_=el('div',null,'tools');more_.append(button('How was this made?',()=>openOutside('https://www.google.com/search?q='+encodeURIComponent('how to shoot '+(x.tags.join(' ')||'cinematic')+' rap music video tutorial'))),
+   button('Delete',()=>{const old=shots;shots=shots.filter(y=>y.id!==x.id);saveShots();render();toast('Clip deleted.',()=>{shots=old;saveShots();render()})}));
+  box.append(pic,el('b',x.artist),el('small',x.song+' · '+clock(x.start)+' to '+clock(x.end)),play_,trim,tags,note,more_);grid.append(box);
+ }
+ $('sendBox').replaceChildren(el('p','Press Clip where a part you like starts, and again where it ends. Tag it, then loop it slowly to see how they did it.'),chips,grid,...(shots.length?[]:[el('p','No clips saved yet.')]));
+}
+
+/* instrumentals: searched only when asked, and kept out of every mix */
+$('instFind').onclick=async()=>{
+ const who=$('instQ').value.trim()||shuffle([...followed()])[0];if(!who)return say('Type a song or artist first.');
+ $('instFind').disabled=true;say('Looking for '+who+' instrumentals...');
+ try{
+  const hits=(await searchVideos(who+' instrumental',25)).filter(v=>kindOf(v)==='instrumental').map(v=>({...v,artist:who,why:'Instrumental'}));
+  store.set('beats',unique([...hits,...store.get('beats',[])]).slice(0,200));render();say(hits.length?'Found '+hits.length+' instrumentals.':'No instrumentals found for '+who+'.');
+ }catch(e){say(e.message)}
+ $('instFind').disabled=false;
+};
+/* tidy menus */
+for(const [btn,box,key] of [['extraBtn','.actions','allActions'],['barBtn','.right','allBar']]){
+ const paint=on=>{document.querySelector(box).classList.toggle('all',on);$(btn).textContent=on?'Less':'More';$(btn).setAttribute('aria-expanded',on)};
+ paint(store.get(key,false));$(btn).onclick=()=>{const on=!document.querySelector(box).classList.contains('all');store.set(key,on);paint(on)};
+}
 /* open things outside the app */
 async function openOutside(url){if(WEB)return void window.open(url,'_blank'); // straight away, or the phone blocks it
  const r=await fetch('/open',{method:'POST',headers:{'X-Bones':'1'},body:url}).catch(()=>null);if(!r?.ok)window.open(url,'_blank')}
@@ -1151,15 +1353,15 @@ async function suggestFrom(song){
  suggestFor=song.title;suggestions=[];suggestNote='Finding songs like it...';renderSuggest();
  try{
   const artists=[song.artist];
-  if($('lfm').value.trim()){const near=(await lastfm({method:'artist.getsimilar',artist:song.artist,limit:8})).similarartists?.artist||[];artists.push(...shuffle(near).slice(0,2).map(a=>a.name))}
+  if($('lfm').value.trim()){const near=(await lastfm({method:'artist.getsimilar',artist:song.artist,limit:8})).similarartists?.artist||[];artists.push(...shuffle(near).slice(0,5).map(a=>a.name))}
   const have=library(),ids=new Set([song.id,...have.map(t=>t.id),...knownSongs.map(t=>t.id)]),titles=new Set([song,...have].map(t=>norm(t.artist+cleanTitle(t.title,t.artist)))),out=[];
   for(const artist of artists){
    if(leftOut().has(norm(artist)))continue;
    const g=await genreOf(artist);if((g==='country'&&!filters.country)||(g==='dadrock'&&!filters.dadrock))continue;
-   const hits=(await searchVideos(artist+' official',15)).map(v=>({...v,artist})).filter(v=>kindOf(v)==='official'&&!ids.has(v.id)&&norm(v.title+v.channel).includes(norm(artist)));
+   const hits=(await searchVideos(artist+' official',30)).map(v=>({...v,artist})).filter(v=>kindOf(v)==='official'&&!ids.has(v.id)&&norm(v.title+v.channel).includes(norm(artist)));
    let took=0;
    for(const v of await songLength(hits)){const t=norm(artist+cleanTitle(v.title,artist));if(titles.has(t))continue;titles.add(t);ids.add(v.id);
-    out.push({...v,why:artist===song.artist?'More from '+artist:'Similar to '+song.artist});if(++took>=(artists.length>1?3:8))break}
+    out.push({...v,why:artist===song.artist?'More from '+artist:'Similar to '+song.artist});if(++took>=(artists.length>1?5:20))break}
   }
   if(suggestFor!==song.title)return;
   suggestions=out;suggestNote=out.length?'':'No new official songs found for this one.';
@@ -1316,7 +1518,7 @@ function followMany(names){for(const n of names)if(!isFollowed(n))follows.push(n
 // shown on Mixes when there are too few artists to make a varied playlist
 function renderRecs(){
  const box=$('recRow'),pool=new Set([...Object.keys(weights())].map(norm)),thin=pool.size<6||(mixes[mix]&&new Set(mixes[mix].songs.map(t=>t.artist)).size<3);
- const picks=view==='finds'&&thin?recommend(6):[];
+ const picks=view==='finds'&&thin?recommend(12):[];
  box.hidden=!picks.length;if(box.hidden)return box.replaceChildren();
  box.replaceChildren(el('span','Add more artists:'),...picks.map(p=>{const b=button('+ '+p.name,()=>followMany([p.name]));b.title=p.why;return b}),button('Add all '+picks.length,()=>followMany(picks.map(p=>p.name)),'main'));
 }
@@ -1339,7 +1541,7 @@ function renderFollows(){
  $('followMix').disabled=!followed().length;
  $('followList').replaceChildren(el('h2',`Following (${followed().length})`),...followed().map(n=>card(n,follows.some(a=>norm(a)===norm(n))?'':'Followed by someone else here','',
   [['Play',()=>playArtist(n)],...(follows.some(a=>norm(a)===norm(n))?[['Unfollow',()=>toggleFollow(n)]]:[['Follow',()=>toggleFollow(n)]])])));
- $('recList').replaceChildren(el('h2','Recommended for you'),...recommend(12).map(p=>card(p.name,p.why,'',[['Follow',()=>followMany([p.name])],['Play',()=>playArtist(p.name)]])));
+ $('recList').replaceChildren(el('h2','Recommended for you'),...recommend(24).map(p=>card(p.name,p.why,'',[['Follow',()=>followMany([p.name])],['Play',()=>playArtist(p.name)]])));
 }
 async function findArtist(){
  const typed=$('artistName').value.trim();if(!typed)return;
@@ -1611,9 +1813,10 @@ async function sendToYouTube(key,name,songs){
  finally{sending=false;if(view==='send')renderSend()}
 }
 /* the dial */
-const DIAL=['Your top artists and songs you liked.','Your artists, no strangers.','Mixes in new artists and deeper cuts.'];
-const paintDial=()=>{$('dial').value=store.get('dial',1);$('dialNote').textContent=DIAL[$('dial').value];fill($('dial'))};
-$('dial').oninput=()=>{store.set('dial',+$('dial').value);paintDial()};paintDial();
+function dialAt(){return store.get('dial5',[0,2,4][store.get('dial',1)]??2)}
+const DIAL=['Only songs you already know. Nothing new, no YouTube limit used.','Mostly familiar: your top artists, a few favorites.','Balanced: all your artists, no strangers.','Adventurous: your artists plus a few new ones.','Wildcard: half new artists and deeper cuts.'];
+const paintDial=()=>{$('dial').value=dialAt();$('dialNote').textContent=DIAL[$('dial').value];fill($('dial'))};
+$('dial').oninput=()=>{store.set('dial5',+$('dial').value);paintDial()};paintDial();
 
 /* cooldown rules */
 function spaceOut(list,before){
@@ -1720,6 +1923,8 @@ function renderExtra(){
  const box=$('sendBox'),big=(text,fn,cls)=>button(text,fn,cls);
  if(view==='send')return renderSend();
  if(view==='fits')return renderFits();
+ if(view==='bars')return renderBars();
+ if(view==='shots')return renderShots();
  if(view==='dig'){
   const p=crate[0];
   if(!p)return box.replaceChildren(el('p','Short previews, one at a time. Swipe right (or press the right arrow) to save, left to pass.'),big(digging?'Filling...':'Start digging',digLoad,'main'));
@@ -1801,15 +2006,39 @@ function openFit(fit){
  $('fitArtist').value=editing?editing.artist:current?.artist||'';
  $('fitSong').value=editing?editing.song:current?cleanTitle(current.title,current.artist):'';
  $('fitWhat').value=editing?.what||'';$('fitPhoto').value='';$('fitStatus').textContent=at?'Saved from '+clock(at)+' in the video.':'';
- $('fitDlg').dataset.at=editing?editing.at:at;$('fitDlg').dataset.vid=editing?editing.video:current?.id||'';$('fitDlg').dataset.img=editing?editing.img:current?.img||'';
+ $('fitDlg').dataset.at=editing?editing.at:at;$('fitDlg').dataset.vid=editing?editing.video:current?.id||'';$('fitDlg').dataset.img=editing?editing.img:current?.img||'';showPhoto();
  $('fitArtists').replaceChildren(...followed().map(a=>new Option(a)));$('fitDlg').showModal();
 }
-$('fitPhoto').onchange=async()=>{
- const file=$('fitPhoto').files[0];if(!file)return;
+const showPhoto=()=>{$('fitPreview').hidden=!photo;if(photo)$('fitPreview').src=photo;else $('fitPreview').removeAttribute('src')};
+async function takePicture(file){
+ if(!file)return;
  try{const img=await createImageBitmap(file),k=Math.min(1,520/Math.max(img.width,img.height)),c=document.createElement('canvas');
-  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.75);$('fitStatus').textContent='Picture added.'}
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.75);showPhoto();$('fitStatus').textContent='Picture added.'}
  catch{$('fitStatus').textContent='That picture could not be used.'}
-};
+}
+$('fitPhoto').onchange=()=>takePicture($('fitPhoto').files[0]);
+/* Ctrl+V a screenshot: into the open fit, or onto the Fits page to start a new one */
+addEventListener('paste',e=>{
+ const file=[...e.clipboardData?.items||[]].find(i=>i.type.startsWith('image/'))?.getAsFile();if(!file)return;
+ if(!$('fitDlg').open){if(view!=='fits'||document.querySelector('dialog[open]'))return;openFit()}
+ e.preventDefault();takePicture(file);
+});
+/* Google Lens names what is in a picture: clothes, jewelry, hats, cars. A video thumbnail goes by link;
+   your own screenshot is copied so you can paste it into Lens. Nothing is sent until you do that. */
+const pngOf=async src=>{const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('no picture')),'image/png'))};
+async function lens(f,note){
+ if(!f.photo)return openOutside('https://lens.google.com/uploadbyurl?url='+encodeURIComponent(f.img));
+ const link=()=>{const a=el('a','Open Google Lens');a.href='https://lens.google.com/';a.target='_blank';a.rel='noopener';return a};
+ try{
+  await navigator.clipboard.write([new ClipboardItem({'image/png':pngOf(f.photo)})]);
+  note.replaceChildren(WEB?'Picture copied. Open Lens and paste it, or upload your screenshot there. ':'Picture copied. When Google opens, press Ctrl + V. ',link());
+  if(!WEB)openOutside('https://lens.google.com/');
+ }catch{
+  const a=el('a','Download the picture');a.href=f.photo;a.download='fit.jpg';
+  note.replaceChildren('Could not copy it. ',a,', then ',link(),' and upload it there.');
+ }
+}
 $('fitSave').onclick=()=>{
  const artist=$('fitArtist').value.trim(),what=$('fitWhat').value.trim(),song=$('fitSong').value.trim();
  if(!artist)return $('fitStatus').textContent='Type who wore it.';
@@ -1834,9 +2063,11 @@ function renderFits(){
   acts.append(button(f.fav?'★ Favorite':'☆ Favorite',()=>{fits=fits.map(x=>x.id===f.id?{...x,fav:!x.fav}:x);saveFits()},f.fav?'main':''));
   if(f.video)acts.append(button('Watch'+(f.at?' at '+clock(f.at):''),()=>{queueSource=null;queue=[{id:f.video,title:f.song||f.artist,artist:f.artist,img:f.img}];seekTo=f.at;start(0)}));
   acts.append(button('Edit',()=>openFit(f)),button('Delete',()=>{const old=fits;fits=fits.filter(x=>x.id!==f.id);saveFits();toast('Fit deleted.',()=>{fits=old;saveFits()})}));
-  box.append(pic,el('b',f.artist),el('small',f.song||'No song noted'),el('p',f.what||'Add what they had on so shopping searches are better.'),links,acts);grid.append(box);
+  const note=el('small'),find=el('div',null,'tools');note.setAttribute('role','status');
+  if(f.photo||f.img)find.append(button(f.photo?'Identify with Google Lens':'Identify the video picture with Lens',()=>lens(f,note),'main'));
+  box.append(pic,el('b',f.artist),el('small',f.song||'No song noted'),el('p',f.what||'Add what it is so shopping searches are better.'),find,note,links,acts);grid.append(box);
  }
- $('sendBox').replaceChildren(el('p','Pause on a fit you like and press Save fit. Star the ones you love most. Shopping buttons search for what you typed.'),top,who,grid,...(fits.length?[]:[el('p','No fits saved yet.')]));
+ $('sendBox').replaceChildren(el('p','Pause on something you like (clothes, jewelry, a hat, a car), take a screenshot and press Ctrl + V on this page. Google Lens names it and shows look-alikes. Shopping buttons search for what you typed.'),top,who,grid,...(fits.length?[]:[el('p','No fits saved yet.')]));
 }
 
 /* town */
@@ -1960,7 +2191,7 @@ setInterval(()=>{
  if(loaded&&state===0)ended();
  else if(!heard&&(state===-1||state===5)&&++stuck===4){player.playVideo();if(IOS)toast('Tap the video once to start it.')} // loaded but never started
  if(current.id!==lyricsFor){
-  $('lyrics').textContent='';$('lyricsNote').textContent='Looking for lyrics...';
+  if(lyricSong?.id!==current.id&&lyricLines.length)clearLyrics();$('lyricsNote').textContent='Looking for lyrics...';
   if(loaded&&d){lyricsFor=current.id;showLyrics(current,d)}
  }
  if(player.getPlayerState()!==1||!loaded)return;
@@ -1975,7 +2206,7 @@ const keepStats=()=>{store.set('stats',stats);pushState()};
 addEventListener('pagehide',keepStats);
 setInterval(checkEnded,60000);setTimeout(checkEnded,500);
 /* phone and computer sync: one hidden file in your own Google Drive; keys never go in it */
-const SYNCED=/^mf_(?:profiles|home|genres)$|^mf_(?:p[a-z0-9]+\.)?(?:mine|liked|blocked|hidden|nope|seen|maybes|knownSongs|history|lists|mixes|stats|follows|starter|tracked|notes|fits|passed|skips|songSkips|skipsAged|asked|added|sent|ytLists|linkLists|channel|pl)$/;
+const SYNCED=/^mf_(?:profiles|home|genres)$|^mf_(?:p[a-z0-9]+\.)?(?:mine|liked|blocked|hidden|nope|seen|maybes|knownSongs|history|lists|mixes|stats|follows|starter|tracked|notes|fits|bars|shots|beats|passed|skips|songSkips|skipsAged|asked|added|sent|ytLists|linkLists|channel|pl)$/;
 const DRIVE='https://www.googleapis.com/drive/v3/files',pill=el('button','Tap to sync','main');pill.id='syncPill';pill.hidden=true;document.body.append(pill);
 let syncing=false,syncPrint='';
 const syncOn=()=>!!localStorage.getItem('bsync_on');
@@ -2084,6 +2315,7 @@ const BUILT_IN_CLIENT_ID='623640300875-mbquh4v60pqkoos68doi0foech3u07pu.apps.goo
 if(!$('cid').value&&BUILT_IN_CLIENT_ID)$('cid').value=BUILT_IN_CLIENT_ID;
 (async()=>{
  if(!WEB)try{const c=await (await fetch('/config',{cache:'no-store'})).json();for(const k of FIELDS)if(!$(k).value&&c[k]&&!(me.id&&k==='pl')){$(k).value=c[k];store.set(k,c[k])}}catch{}
+ $('keysBox').open=!$('yt').value;
  if(FIELDS.some(k=>$(k).value))saveConfig();
  if(!mine.length){if($('yt').value&&$('pl').value){try{await loadPlaylist()}catch(e){say(e.message)}}else if(!$('yt').value&&!busy())$('setup').showModal()}
 })();
