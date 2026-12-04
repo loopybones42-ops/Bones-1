@@ -166,6 +166,7 @@ body.mini{display:flex;flex-direction:column;gap:7px;height:100%;padding:10px;ov
 #syncPill{position:fixed;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 4px 16px #0009}
 /* no grey scroll bars: pages still scroll with the wheel or a swipe */
 main,nav,.now,.side{scrollbar-width:none}*{scrollbar-color:var(--line) transparent}#panes,#panes *,dialog,#quickOut{scrollbar-width:thin}
+#aged{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;background:#000;color:#ddd}#aged[hidden]{display:none}#aged p{margin:0}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Permanent+Marker&display=swap"></head><body>
 <div id="scene" aria-hidden="true"></div>
@@ -184,7 +185,7 @@ main,nav,.now,.side{scrollbar-width:none}*{scrollbar-color:var(--line) transpare
  <div id="faces" role="group" aria-label="Who is listening"></div>
  <div id="navs" style="display:contents"></div>
  <button id="settings"></button>
- <div class="ver">Version 23</div>
+ <div class="ver">Version 24</div>
 </nav>
 <main>
  <div id="subnav" class="chips"></div>
@@ -216,7 +217,7 @@ main,nav,.now,.side{scrollbar-width:none}*{scrollbar-color:var(--line) transpare
 </main>
 <aside class="now">
  <div class="grip" id="grip" tabindex="0" role="separator" aria-label="Drag to resize the video panel" title="Drag to resize. Double-click to reset."></div>
- <div id="screen"><div id="player"></div><div id="empty">Pick a song to start.</div></div>
+ <div id="screen"><div id="player"></div><div id="empty">Pick a song to start.</div><div id="aged" hidden><p>Age restricted. YouTube only plays this one on YouTube.</p><button class="main" id="agedOpen">Watch on YouTube</button><button id="agedNext">Next song</button></div></div>
  <div class="side">
   <div id="shortsBar" class="tools" hidden><b>Shorts</b><span id="views"></span><button class="main" id="shortNext">Next</button><button id="shortFull">Full song</button><button id="shortStop">Close</button></div>
   <div id="now">Nothing playing</div><div id="why"></div>
@@ -675,17 +676,33 @@ function playFrom(list,i){
 const play=i=>playFrom(shown(),i); // used after a new mix is made
 function start(i){
  if(!queue[i])return;
- pos=i;current=queue[i];heard=false;stuck=0;if(typeof clip!=='undefined')clip.pause();
+ pos=i;current=queue[i];heard=false;stuck=0;$('aged').hidden=true;if(typeof clip!=='undefined')clip.pause();
  if(!ghost)hist=[{...current,why:'',from:current.why||current.from||'',at:Date.now()},...hist.filter(t=>t.id!==current.id)].slice(0,300);store.set('history',hist);
  render();
  if(!window.YT?.Player)return say('Player is still loading. Click the song again in a moment.');
  if(!player){player=new YT.Player('player',{videoId:current.id,playerVars:{autoplay:1,playsinline:1,rel:0,origin:location.origin},events:{
    onReady:e=>{ready=true;e.target.setVolume(volume);e.target.loadVideoById(current.id)},
    onStateChange:e=>{if(e.data===1){if(seekTo){e.target.seekTo(seekTo,true);seekTo=0}fails=0;heard=true;setPlaying(true);e.target?.unMute?.();e.target?.setVolume(volume);e.target?.setPlaybackRate?.(+$('speed').value)}if(e.data===2)setPlaying(false);if(e.data===0)ended()},
-   onError:e=>{if(++fails<5){say('That video would not play here (code '+e.data+'), skipping.');next()}else say('Several videos failed (code '+e.data+'). Start the app from the Desktop icon.')}}});
+   onError:e=>failed(e.data)}});
  }else if(ready)player.loadVideoById(current.id);
 }
 let heard=false,stuck=0,autoplay=store.get('autoplay',true);
+// age-restricted videos only play on YouTube itself: open it there instead of skipping
+const onYouTube=song=>openOutside('https://www.youtube.com/watch?v='+song.id);
+async function failed(code){
+ const song=current;
+ if(code===101||code===150){
+  let aged=false;try{aged=(await yt('videos',{part:'contentDetails',id:song.id})).items?.[0]?.contentDetails?.contentRating?.ytRating==='ytAgeRestricted'}catch{}
+  if(current!==song)return;
+  if(aged){
+   fails=0;setPlaying(false);$('aged').hidden=false;say('Age restricted: watch it on YouTube.');
+   if(!WEB)onYouTube(song); // phones block pages that open by themselves, so they get the button
+   return;
+  }
+ }
+ if(++fails<5){say('That video would not play here (code '+code+'), skipping.');next()}else say('Several videos failed (code '+code+'). Start the app from the Desktop icon.');
+}
+$('agedOpen').onclick=()=>onYouTube(current);$('agedNext').onclick=()=>next();
 function ended(){if(!heard)return;heard=false;if(repeat==='one')return start(pos);next()} // heard: count each ending once
 function more(){ // when the list runs out, carry on with your other songs
  const queued=new Set(queue.map(t=>t.id)),skip=new Set([...knownSongs.map(t=>t.id),...store.get('nope',[])]),no=leftOut();
