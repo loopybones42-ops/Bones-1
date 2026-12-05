@@ -1046,7 +1046,10 @@ const channels=store.get('channels',{});
 let artistPics=store.get('artistPics',{}),picsBusy=null;
 const picFor=a=>artistPics[norm(a)]||'';
 async function ensurePics(names){
- const need=[...new Set(names.map(norm))].filter(k=>channels[k]&&!(k in artistPics));
+ const uniqNames=[...new Set(names.filter(Boolean))];
+ const unknown=uniqNames.filter(a=>!channels[norm(a)]).slice(0,10);
+ if(unknown.length)await Promise.all(unknown.map(a=>homeOf(a).catch(()=>'')));
+ const need=[...new Set(uniqNames.map(norm))].filter(k=>channels[k]&&!(k in artistPics));
  if(!need.length)return;
  if(picsBusy)return picsBusy.then(()=>ensurePics(names));
  picsBusy=(async()=>{
